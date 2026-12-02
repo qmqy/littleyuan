@@ -1128,9 +1128,11 @@ function todayStr(){
   const p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
-/** 该池是否「进行中」：已到上线日（有 start 且今天 ≥ start），且（有结束日时）今天 < 结束日。
+/** 该池是否「进行中」：已到上线日（有 start 且今天 ≥ start），且（有结束日时）今天 ≤ 结束日。
+    注意：游戏里结束日当天 23:59:59 才结束，故结束当天仍算进行中
+    （与 poolExcl 的 qEnd>=T 口径保持一致，避免"逻辑上还没结束、显示上已结束"）。
     无结束日（普池）→ false（排期表里普池不标「进行中」）；还没到上线日的预告池 → false（走 isUpcoming）。 */
-function isOpen(p){if(!p||!p.end)return false;if(p.start&&todayStr()<p.start)return false;return todayStr()<p.end}
+function isOpen(p){if(!p||!p.end)return false;if(p.start&&todayStr()<p.start)return false;return todayStr()<=p.end}
 /** 该池是否「待上线」：填了上线日且还没到（预告池，排期表置灰 + 灰色「待上线」角标） */
 function isUpcoming(p){return !!(p&&p.start&&todayStr()<p.start)}
 /** 池子是否属于复刻（tag 含「复刻」）——复刻池密探早已在普池，不参与普池候选排除 */
