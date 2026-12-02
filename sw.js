@@ -1,5 +1,5 @@
 /* 如鸢招募 · Service Worker（本地缓存，加载过一次后秒开、断网也能用） */
-const VERSION = 'v1201d';
+const VERSION = 'v1203c';
 const CORE_CACHE = 'yiruan-core-' + VERSION;
 /* 图片缓存名**不带代码版本号**：改代码（0920m→n→o…）不再清空 120 张图，
    只有真正换了图片内容时才手动 bump IMG_VERSION。 */
@@ -134,6 +134,7 @@ const IMAGES = [
   'images/pool/辕门遣将.jpg',
   'images/pool/珠玑琼玖.jpg',
   'images/pool/陈锡载周.jpg',
+  'images/pool/负钟顾飞.jpg',
   'images/attr/地属性.jpg',
   'images/attr/水属性.jpg',
   'images/attr/混沌属性.jpg',

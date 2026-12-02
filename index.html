@@ -186,9 +186,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   display:flex;align-items:center;justify-content:center;border-radius:8px 0 0 8px}
 .pool .meta{flex:1 1 50%;max-width:50%;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#f3e6c8;
   display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+/* 1203c：渐隐带整体右移（78/90/97 → 88/95/99），人脸不再被淡化；图片仍完整显示到 88%，
+   文字左边距同步收到 8px，分隔线右侧紧接文字 */
 .pool .art-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;
-  -webkit-mask-image:linear-gradient(to right,black 78%,rgba(0,0,0,.6) 90%,rgba(0,0,0,.15) 97%,transparent 100%);
-  mask-image:linear-gradient(to right,black 78%,rgba(0,0,0,.6) 90%,rgba(0,0,0,.15) 97%,transparent 100%)}
+  -webkit-mask-image:linear-gradient(to right,black 88%,rgba(0,0,0,.6) 95%,rgba(0,0,0,.15) 99%,transparent 100%);
+  mask-image:linear-gradient(to right,black 88%,rgba(0,0,0,.6) 95%,rgba(0,0,0,.15) 99%,transparent 100%)}
 .pool .pn{
   position:absolute;left:0;bottom:0;z-index:3;
   background:linear-gradient(135deg,var(--gold2),var(--gold));
@@ -217,8 +219,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   color:#fff;background:rgba(255,255,255,.28);padding:1px 5px;border-radius:7px;vertical-align:1px}
 .pool.soon .pt{background:rgba(120,105,85,.92)}
 /* 上下留白收窄（11px→5px）：加了「距下次保底还需 X 抽」后变 4~5 行，
-   靠压缩留白把整块文字装回图片高度内，卡片不再被撑高 */
-.pool .mt{flex:1;padding:3px 14px;display:flex;flex-direction:column;justify-content:center;background:#1f1611;color:#d8cbb8;min-width:0}
+   靠压缩留白把整块文字装回图片高度内，卡片不再被撑高。
+   1203c：左内边距 14→8，文字紧挨图片渐隐结束处开始，分隔线右侧不留空档 */
+.pool .mt{flex:1;padding:3px 8px;display:flex;flex-direction:column;justify-content:center;background:#1f1611;color:#d8cbb8;min-width:0}
 /* 留白收窄到 3px 换来的空间还给字号：10.5→11.5px（行高仍 1.5）。
    4 行 75px / 5 行 92.3px，都仍在图片高度（约 94.5px）内 → 卡片照样是 96px 不变高 */
 .pool .ln{display:block;font-size:11.5px;color:#d8cbb8;line-height:1.5}
@@ -757,9 +760,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .face-img,.art-img,.ico-img,.up-img,.up-attr,.attr-icon{background:#e7d8bd}
 /* KPI 图标加载失败占位：显示与图标同尺寸的棕色圆形块，不再裂图 */
 .kpi-ph{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(135deg,#b99567,#8c5f2b);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+/* 访问计数：1×1 透明图片，加载即计数，用户完全无感；想看数时把下面 src 粘到浏览器打开 */
+.visitor-px{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 </style>
 </head>
 <body data-page-node-id="ErwHfTIx8dEeLuNChKw3Y1">
+<img class="visitor-px" src="https://visitor-badge.laobi.icu/badge?page_id=qmqy.littleyuan" alt="" referrerpolicy="no-referrer" aria-hidden="true" />
 
 <div id="phone" data-page-node-id="cwpVUFdQpFJ9HDxUPF4uNu">
   <div id="bar" data-page-node-id="YLdMzuohtOSY9CpzjFcJcz">
