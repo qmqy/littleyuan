@@ -1122,19 +1122,26 @@ function inputModal(title,defVal,ph,onOk){
 }
 /* ===== 卡池上下线时间工具 =====
    start/end 均为 'YYYY-MM-DD'；end 为空 = 永不结束（普池）。
-   todayStr() 取本地当天，用于判断池子是否仍在进行中。 */
+   · 上线日按「服务器日」：每日 05:00 才算新一天，00:00~04:59 仍属前一天（gameDay）。
+   · 结束日按真实时间：结束当天 23:59:59 才下（todayStr）。 */
 function todayStr(){
   const d=new Date();
   const p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
-/** 该池是否「进行中」：已到上线日（有 start 且今天 ≥ start），且（有结束日时）今天 ≤ 结束日。
-    注意：游戏里结束日当天 23:59:59 才结束，故结束当天仍算进行中
-    （与 poolExcl 的 qEnd>=T 口径保持一致，避免"逻辑上还没结束、显示上已结束"）。
-    无结束日（普池）→ false（排期表里普池不标「进行中」）；还没到上线日的预告池 → false（走 isUpcoming）。 */
-function isOpen(p){if(!p||!p.end)return false;if(p.start&&todayStr()<p.start)return false;return todayStr()<=p.end}
-/** 该池是否「待上线」：填了上线日且还没到（预告池，排期表置灰 + 灰色「待上线」角标） */
-function isUpcoming(p){return !!(p&&p.start&&todayStr()<p.start)}
+/** 服务器日：05:00 前算前一天。用于判断卡池是否已上线（如负钟顾飞次日 05:00 后才出现）。 */
+function gameDay(){
+  const d=new Date();
+  if(d.getHours()<5)d.setDate(d.getDate()-1);
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+/** 该池是否「进行中」：服务器日 ≥ 上线日，且真实今天 ≤ 结束日（结束日 23:59:59 才结束）。
+    00:00~04:59 新池尚未上线、旧池已过 23:59 结束，中间可能空窗，属预期。
+    无结束日（普池）→ false（排期表里普池不标「进行中」）；未到上线日 → false（走 isUpcoming）。 */
+function isOpen(p){if(!p||!p.end)return false;if(p.start&&gameDay()<p.start)return false;return todayStr()<=p.end}
+/** 该池是否「待上线」：服务器日还没到上线日（05:00 前仍算前一天），排期表置灰 + 灰色「待上线」角标 */
+function isUpcoming(p){return !!(p&&p.start&&gameDay()<p.start)}
 /** 池子是否属于复刻（tag 含「复刻」）——复刻池密探早已在普池，不参与普池候选排除 */
 function isReprint(p){return !!p&&String(p.tag||'').indexOf('复刻')>=0}
 /** 首页卡池卡片右上角是否显示标签：普池/周年池等非 limit 池显示；
@@ -1169,7 +1176,7 @@ function poolPeriodShort(p){
 
 /** 规则1 · 卡池候选排除：某密探 C 是卡池 Q 的 up，只要「Q 的结束时间 ≥ P 的上线时间」
     （即 P 上线时 Q 还没结束），C 就不能在 P 里选择/被抽到；反之 Q 在 P 上线前已结束，C 才进候选。
-    · 普池（绣衣天下）：它的"上线时间"按"当前"算 → 等价于原来的"排除目前进行中的 UP 密探"。
+    · 普池（绣衣天下）：它的"上线时间"按"当前服务器日"（gameDay，05:00 分界）算 → 等价于原来的"排除目前进行中的 UP 密探"。
     · **排除来源只认「限定UP池」**：一个角色在它的「限定UP池」结束后才算进了普池，
       此后所有池子都能抽到它。复刻池（限定复刻 / 常驻复刻）**不参与**排除
       ——常驻角色本就在普池（开服即有），复刻也不改变角色的普池归属。
@@ -1178,7 +1185,7 @@ function poolPeriodShort(p){
 function poolExcl(p){
   const ex=[];
   if(!p)return ex;
-  const T=(p.type==='pu')?todayStr():(p.start||todayStr());
+  const T=(p.type==='pu')?gameDay():(p.start||gameDay());
   const push=n=>{if(n&&ex.indexOf(n)<0)ex.push(n)};
   push(p.up1);push(p.up2);
   pools.forEach(q=>{
