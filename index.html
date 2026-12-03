@@ -2454,6 +2454,7 @@ function allPoolsHTML(){
       })
     })).filter(g=>g.rows.length);
     groups.forEach(g=>g.rows.forEach((r,i)=>{r.no=i+1}));
+    groups.forEach(g=>{g.title+='·'+g.rows.length+'个'});
     count=all.length;
     bodyHTML=schTableRows([],rev,groups,false,false,true);
   }else{
