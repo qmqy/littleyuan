@@ -49,6 +49,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #body{flex:1;overflow-y:auto;padding:12px}
 /* 副页：顶部不留 padding，subtabs 吸顶条直接贴滚动区最顶（内容不可能从它上方露出） */
 #body.sub-view{padding-top:0}
+#body.allpools-view{padding-top:0}
 /* 招募页：pane 逐层撑满高度（否则 100% 高度算不出来 → 整页又滚回去、保存被顶上去） */
 #body.pool-view{padding:0;display:flex;flex-direction:column}
 #body.pool-view>div{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
@@ -389,6 +390,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .subhd::before{content:'';width:4px;height:14px;background:linear-gradient(180deg,var(--gold),#a06c1f);border-radius:2px}
 .subhint{font-size:11px;color:var(--soft);margin:-7px 0 10px;line-height:1.5}
 .subhd .exphl{color:#e08a1e;font-style:normal;font-weight:700}
+.subhd .subhd-act{margin-left:auto;font-size:10.5px;color:var(--gold);font-weight:700;white-space:nowrap;cursor:pointer;user-select:none}
+.subhd .subhd-act:active{opacity:.55}
+.allpools-page .allpools-hd{margin-top:0}
+/* 汇总页顶部控件区（标题+排序+计数）吸顶：#body.allpools-view 已去掉顶部 padding，负 margin 只抵消左右通栏，底色遮住滚过内容 */
+.allpools-sticky{position:sticky;top:0;z-index:20;margin:0 -12px 8px;padding:12px 12px 6px;background:var(--bg);box-shadow:0 2px 6px rgba(75,53,32,.07)}
+/* 汇总页排序切换：两个主按钮（按时间 / 按卡池），「按卡池」下挂 3 个次级按钮 */
+.allpools-modes{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin:0 0 10px}
+.allpools-modes .chip{cursor:pointer;font-size:10.5px;padding:4px 8px;user-select:none;white-space:nowrap}
+.ap-kindgrp{display:flex;align-items:center;gap:4px;padding-left:6px;border-left:2px solid var(--gold2)}
+.ap-kindgrp .chip{font-size:10px;padding:3px 6px;color:#8a7c66;background:#faf5ea}
+.ap-kindgrp .chip.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 .exp-grp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .exp-grp .subhint{margin:0}
 /* 副页顶部 tab（概览/导入/导出/统计）：吸顶、直接贴滚动区最顶，无缝隙。
@@ -420,7 +432,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stat-card.slim .fig-toggle{flex:0 0 auto;margin-left:6px}
 .stat-card.slim .val .fig-toggle{margin-left:0}
 /* 概览页展开卡：整条可点（像统计页 stat-toggle），不再只限「展开 ▾」小字；
-   data-act 挂在整行（figtoggle 挂 slim 卡、schlimit/pu/rep 挂 .sch-hd），事件委托按最近 [data-act] 命中。 */
+   data-act 挂在整行（figtoggle 挂 slim 卡），事件委托按最近 [data-act] 命中。 */
 .stat-card.slim[data-act],.sch-card>.sch-hd[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .stat-card.slim[data-act]:hover{background:linear-gradient(180deg,#fff,#f7edda)}
 .stat-card.slim[data-act]:active{background:#f2e3c6}
@@ -515,12 +527,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 卡池进行中（概览·卡池排期顶部）：无表头，逐行写 卡池名+UP/类型+持续时间 */
 .sch-ongoing{margin:0 0 10px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:8px}
 .sch-ongoing .ong-title{font-size:12px;font-weight:700;color:#e0892c;margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline}
-.sch-ongoing .ong-count{color:#e0892c;font-weight:800;font-size:12px}
-.sch-ongoing .ong-row{font-size:11px;line-height:1.55;display:grid;grid-template-columns:72px minmax(0,1fr) 100px;align-items:baseline;gap:8px;margin-top:2px}
+.sch-ongoing .ong-count{margin-left:7px;color:#e0892c;font-weight:800;font-size:12px}
+.sch-ongoing .ong-row{font-size:11px;line-height:1.55;display:grid;grid-template-columns:90px minmax(0,1fr) 100px;align-items:baseline;gap:8px;margin-top:2px}
 .sch-ongoing .ong-name{color:var(--gold);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sch-ongoing .ong-up{color:#6b4a2a;font-weight:600;justify-self:center;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sch-ongoing .ong-dur{color:#000;font-weight:600;white-space:nowrap;justify-self:end}
 .sch-ongoing .ong-empty{font-size:11px;color:var(--soft);margin-top:2px}
+.allpools-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:3px;padding:11px 13px;background:linear-gradient(105deg,#fbf3e2,#fffaf0);border:1px solid var(--gold2);border-left:3px solid var(--gold);border-radius:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s}
+.allpools-entry:active{background:#f5e9d0;transform:scale(.994)}
+.allpools-entry .ae-main{grid-column:1;grid-row:1;display:flex;align-items:baseline;gap:7px;min-width:0}
+.allpools-entry .ae-title{font-size:13.5px;font-weight:800;color:#6b4a2a;white-space:nowrap}
+.allpools-entry .ae-count{font-size:19px;line-height:1;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.allpools-entry .ae-count small{font-size:11px;font-weight:600;margin-left:1px}
+.allpools-entry .ae-sub{grid-column:1;grid-row:2;font-size:10.5px;color:var(--soft);line-height:1.35}
+.allpools-entry .ae-go{grid-column:2;grid-row:1/3;justify-self:end;white-space:nowrap;font-size:11px;font-weight:700;color:var(--gold);padding:6px 10px;border:1px solid var(--gold2);border-radius:999px;background:#fff}
 .sch-table{background:#fff}
 /* 排期卡：单一边框。标题行 .sch-hd 自带底边分隔线，展开内容 .sch-body 直接贴在下方（不再套内层框）
    ⚠️ 选择器必须写满 .stat-card.slim.sch-card（0,3,0）：.stat-card.slim（0,2,0）的
@@ -576,6 +596,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sch-div{margin:5px auto;width:64%;height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
 /* 复刻表分组头（卡池类型：限定复刻 / 常驻复刻）—— 居中 */
 .sch-grp{text-align:center;font-size:11.5px;font-weight:800;color:#a06c1f;letter-spacing:.06em;
+  padding:5px 0 4px;background:#fdf6e9;border-radius:7px;margin:0 0 1px}
+/* 全部卡池汇总页：序号列合并为「年内/总序」；仅本页去「进行中」角标、UP 列缩小居中 */
+.sch-row.with-global{grid-template-columns:38px minmax(50px,1fr) minmax(62px,.95fr) 90px}
+.sch-gno{font-style:normal;font-size:9px;color:#b6a587;font-weight:400;margin-left:1px}
+.allpools-page .sch-head .sch-no,.allpools-page .sch-head .sch-gno{font-size:8px}
+.allpools-page .sch-head .sch-no{color:#9a8b73}
+.allpools-page .sch-head .sch-gno{color:#b6a587}
+.allpools-page .sch-no{text-align:left;padding-left:1px}
+.allpools-page .sch-row.ongoing .sch-name::after{content:none}
+.allpools-page .sch-up{font-size:10.5px;text-align:center}
+.allpools-page .sch-time{min-width:0}
+.allpools-page .sch-head{position:static}
+/* 按卡池排序：段标题（可点，跳到顶部）+ 段之间留白 */
+.ap-sechd{text-align:center;font-size:11.5px;font-weight:800;color:#a06c1f;letter-spacing:.06em;
   padding:5px 0 4px;background:#fdf6e9;border-radius:7px;margin:0 0 1px}
 /* 概览页展开区：超出 10 项时内部滚动，不撑长整页 */
 /* 展开区滚动条更细（4px）：少占横向空间，排期表能多 1~2px 列宽 */
@@ -635,9 +669,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 抽齐双UP排行「未出」细分文案：字号与正常行「N 抽」一致（13px） */
 .rank .ri .v .un{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.1px}
 .rank .ri .v .unN{color:var(--ink);font-weight:800}
-.rank .ri .v .un .upnm{margin-left:3px}
+.rank .ri .v .un .udot{color:#9a8c75;margin:0 2px}
+.rank .ri .v .un .upnm{margin-left:0}
 /* 「歪W」整体同色，比原来的浅灰(#9a8c75)稍深一档；只作用于未出档，不动总抽数排行的 ·n歪 */
-.rank .ri .v .un .warpw{color:#857559;font-weight:600;margin-left:1px}
+.rank .ri .v .un .warpw{color:#857559;font-weight:600;margin-left:0}
 
 /* 导入面板 */
 .imp-pick{display:block;border:2px dashed var(--line2);border-radius:10px;padding:24px 12px;text-align:center;color:var(--soft);font-size:13px;cursor:pointer;background:#fffaf0;transition:all .2s;margin-bottom:11px}
@@ -1308,11 +1343,9 @@ let _viewScroll={};    // 每个视图离开时的滚动位置：从卡池详情
 let subView='overview'; // 副页内导航：overview / import / export / stats
 let _charsFromSub=false; // 本次进密探库是否来自「我的-概览」：决定返回时回「我的」还是首页
 let figOpen=false;      // 副页概览「全图鉴瑕」缩略图是否展开（仅会话内，不持久化）
-// 概览页折叠态（会话内，不持久化）
-/* 三张卡池排期：默认全部收起，且彼此独立、可同时展开（互不收起） */
-let schLimit=false, schPu=false, schRep=false;
-// 排期表排序方向：false = 倒序（最新在上，默认）；true = 正序（先开始的在上）
-let schAsc=false;
+// 全部卡池汇总页：排序方向 + 年度筛选（独立页面，与三张分类表互不影响）
+let allPoolAsc=false, allPoolMode='time', allPoolKind='all';
+let _allFromSub=false; // 本次进汇总页是否来自「我的-概览」：决定返回时回「我的」还是首页
 /* 概览密探库已改为「小字一行 + 跳转密探库新页面」，不再有内联展开网格；
    折叠态只剩「全图鉴瑕」与三张排期，三张排期彼此独立、互不收起。 */
 function ovwCollapseAll(except){
@@ -1337,7 +1370,8 @@ function go(v,push){
   view=v;
   // 记住离开时的滚动位置：详情页返回首页/密探库时恢复原位（连着填多个卡池不用反复往下翻）
   try{_viewScroll[prev]=$('#body').scrollTop}catch(e){}
-  if(v==='pool')_viewScroll.pool=0;   // 卡池详情每次都从顶部看
+  if(v==='pool'||v==='allpools')_viewScroll[v]=0;   // 卡池详情/汇总页每次都从顶部看
+  if(v==='allpools'){allPoolMode='time';allPoolKind='all';_viewDirty['allpools']=true;}
   // 主页缩略图展开状态（prevOpens）只由点击控制，进出详情不再自动收起
   // 进入池子详情时深拷贝当前池为 draft，所有改动在 draft 上，"保存"才写回
   if(v==='pool'){
@@ -1350,22 +1384,26 @@ function go(v,push){
   }
   // 从首页进入非首页视图（pool/chars/sub）时 push 一条历史，使安卓侧滑 / 浏览器后退可返回首页
   if(push && v!=='home' && prev==='home'){
-    _charsFromSub=false;
+    _charsFromSub=false; _allFromSub=false;
     pushNav({kind:'view',view:v});
   }
-  // 从「我的 → 概览」的密探库入口进密探库页：也 push 一条，返回时回到「我的」而不是跳去首页
+  // 从「我的 → 概览」的密探库/卡池汇总入口进子页：也 push 一条，返回时回到「我的」而不是跳去首页
   else if(push && v==='chars' && prev==='sub'){
-    _charsFromSub=true;
+    _charsFromSub=true; _allFromSub=false;
     pushNav({kind:'view',view:'chars',from:'sub'});
+  }
+  else if(push && v==='allpools' && prev==='sub'){
+    _allFromSub=true; _charsFromSub=false;
+    pushNav({kind:'view',view:'allpools',from:'sub'});
   }
   $('#bk').classList.toggle('hide',v==='home'||v==='sub');
   $('#bar').classList.toggle('hide',v==='home'||v==='sub');   // 首页/个人页隐藏顶部栏（省空间）；详情页显示返回键
   // 子页面（卡池详情 pool / 密探库 chars）已经有返回键，顶部「招募记录/我的」是顶层切换入口，
   // 在这里没用还占地方 → 隐藏。两者互补：有 nav 就没 bar，有 bar 就没 nav。
-  $('#topnav').classList.toggle('hide',v==='pool'||v==='chars');
+  $('#topnav').classList.toggle('hide',v==='pool'||v==='chars'||v==='allpools');
   // 同步顶部 nav 高亮（主页/副页）
   document.querySelectorAll('#topnav .navtab').forEach(el=>{
-    el.classList.toggle('on',(v==='sub'&&el.dataset.nav==='sub')||((v==='home'||v==='pool'||v==='chars')&&el.dataset.nav==='home'));
+    el.classList.toggle('on',(v==='sub'&&el.dataset.nav==='sub')||((v==='home'||v==='pool'||v==='chars'||v==='allpools')&&el.dataset.nav==='home'));
   });
   _tabSwitch=true;
   // 池子详情依赖 draft、副页依赖 subView，上下文会变 → 这两个不复用，必须重建
@@ -1378,6 +1416,7 @@ function render(restore){   // restore=true：挂载后恢复该视图的滚动�
   const v=view;
   b.classList.toggle('pool-view',v==='pool');   // 招募页去掉 #body padding（两种 render 分支都要）
   b.classList.toggle('sub-view',v==='sub');     // 副页去掉 #body 顶部 padding：subtabs 吸顶贴最顶
+  b.classList.toggle('allpools-view',v==='allpools'); // 汇总页去掉顶部 padding：吸顶控件贴最顶
   b.classList.toggle('chars-view',v==='chars'); // 密探库：筛选固定上方、只有网格滚动
   // tab 切换且缓存仍有效 → 把之前摘下的 DOM 直接挂回来，不重建（图片不必重新解码）
   if(_tabSwitch && _viewEl[v] && !_viewDirty[v]){
@@ -1392,7 +1431,7 @@ function render(restore){   // restore=true：挂载后恢复该视图的滚动�
   // 需要重建：摘下当前 pane（旧节点留在 _viewEl 里备用），挂上新的
   if(_curPane&&_curPane.parentNode)_curPane.parentNode.removeChild(_curPane);
   const pane=document.createElement('div');
-  pane.innerHTML = v==='home'?homeHTML():v==='pool'?poolHTML():v==='sub'?subHTML():charsHTML();
+  pane.innerHTML = v==='home'?homeHTML():v==='pool'?poolHTML():v==='sub'?subHTML():v==='allpools'?allPoolsHTML():charsHTML();
   b.appendChild(pane);
   _viewEl[v]=pane; _viewDirty[v]=false; _curPane=pane;
   if(restore)b.scrollTop=_viewScroll[v]||0;
@@ -1503,6 +1542,7 @@ function act(a,el){
     render();
   }
   else if(a==='chars')go('chars')
+  else if(a==='allpools')go('allpools')
   else if(a==='annivtoggle'){annivOpen=!annivOpen;applyHomeFilter();}
   else if(a==='homeinc'){homeIncDrawn=!homeIncDrawn;const ib=$('#homeIncSw');if(ib)ib.classList.toggle('on',homeIncDrawn);applyHomeFilter();}
   else if(a==='homeincdrawn'){homeIncDrawn=true;const ib=$('#homeIncSw');if(ib)ib.classList.add('on');applyHomeFilter();}
@@ -1583,17 +1623,24 @@ function act(a,el){
     setOvw('fig',!open);
     _viewDirty['sub']=true; render();
   }
-  // 三张卡池排期：彼此独立，只翻转自己 → 可同时展开，不会展开一个收起另一个。
-  else if(a==='schlimit'||a==='schpu'||a==='schrep'){
-    const key={schlimit:'limit',schpu:'pu',schrep:'rep'}[a];
-    const open={limit:schLimit,pu:schPu,rep:schRep}[key];
-    setOvw(key,!open);
-    _viewDirty['sub']=true; render();
+  // 全部卡池汇总页：年度筛选 + 正倒序切换（只重建本页）
+  else if(a==='allrev'){
+    allPoolAsc=!allPoolAsc;
+    _viewDirty['allpools']=true; render();
   }
-  // 排期表「倒序 / 正序」切换：只改渲染方向，不影响展开态
-  else if(a==='schrev'){
-    schAsc=!schAsc;
-    _viewDirty['sub']=true; render();
+  else if(a==='allmode'){
+    const m=el.dataset.m||'time';
+    if(m!==allPoolMode||(m==='kind'&&allPoolKind!=='all')){
+      allPoolMode=m;
+      if(m==='kind')allPoolKind='all';
+      _viewScroll.allpools=0;_viewDirty['allpools']=true;render();$('#body').scrollTop=0;
+    }
+  }
+  else if(a==='allkind'){
+    const k=el.dataset.k||'limit';
+    allPoolMode='kind';
+    if(k!==allPoolKind){allPoolKind=k;_viewScroll.allpools=0;}
+    _viewDirty['allpools']=true; render(); $('#body').scrollTop=0;
   }
   // 副页概览里的属性/职业筛选：改 chF 后重建副页（首页的 'chip' 分支只重建主 pane，不适用于副页）
   else if(a==='subchip'){
@@ -2049,9 +2096,9 @@ function charsHTML(){
 // 注意：history.state 只能存可结构化克隆的数据，因此 modal 的 DOM 引用存在 _modalStack，
 //       不进 history.state；expand 的快照是纯对象，可放心存。
 let _modalStack=[];
-function _navSnapshot(){return {fig:figOpen,limit:schLimit,pu:schPu,rep:schRep};}
-function _navApply(s){figOpen=!!(s&&s.fig);schLimit=!!(s&&s.limit);schPu=!!(s&&s.pu);schRep=!!(s&&s.rep);}
-function setOvw(key,v){if(key==='fig')figOpen=v;else if(key==='limit')schLimit=v;else if(key==='pu')schPu=v;else if(key==='rep')schRep=v;}
+function _navSnapshot(){return {fig:figOpen};}
+function _navApply(s){figOpen=!!(s&&s.fig);}
+function setOvw(key,v){if(key==='fig')figOpen=v;}
 function pushNav(state){ try{ history.pushState(state,''); }catch(e){ /* file:// 等受限环境忽略：手势返回不可用，但弹窗仍正常开/关 */ } }
 function closeTopNav(){
   // 优先走 history.back()（与系统手势返回对称）；
@@ -2070,12 +2117,12 @@ function onPopState(){
   // ⚠️ 用显式标记 _charsFromSub 判断，不读 history.state —— 用户「切过我的再回首页点密探库」时
   //    历史栈顶残留的仍是 sub 条目，读 state 会误跳回「我的」。
   if(view!=='home'){
-    const backTo=(view==='chars'&&_charsFromSub)?'sub':'home';
-    _charsFromSub=false;
+    const backTo=((view==='chars'&&_charsFromSub)||(view==='allpools'&&_allFromSub))?'sub':'home';
+    _charsFromSub=false; _allFromSub=false;
     go(backTo,false);
     return;
   }
-  _charsFromSub=false;
+  _charsFromSub=false; _allFromSub=false;
   // 已在首页：不拦截，让浏览器执行默认返回（退出网页）
 }
 window.addEventListener('popstate', onPopState);
@@ -2330,6 +2377,63 @@ function scheduleGroups(){
     repAll:[...repLimit,...repChang]
   };
 }
+/* 全部卡池汇总页：独立页面。两种排序模式：
+   time = 全部卡池按开始时间排、按年度分组，显示「年内/总序」；
+   kind = 限定UP / 复刻 / 普池周年 三段合并成一张表，各组沿用原独立编号（不接续总序）。 */
+function allPoolsHTML(){
+  const rev=!allPoolAsc;
+  const isTime=allPoolMode==='time';
+  // 一大（排序模式）包三小（按卡池排序下的分类快捷定位）
+  const kindChip='<span class="chip'+(allPoolMode==='kind'?' on':'')+'" data-act="allmode" data-m="kind">按卡池排序</span>';
+  const subChip=(k,label)=>'<span class="chip'+(allPoolMode==='kind'&&allPoolKind===k?' on':'')+'" data-act="allkind" data-k="'+k+'">'+label+'</span>';
+  const modes='<div class="allpools-modes">'+
+    '<span class="chip'+(isTime?' on':'')+'" data-act="allmode" data-m="time">按时间排序</span>'+
+    '<span class="ap-kindgrp">'+kindChip+
+      subChip('limit','限定UP池')+subChip('rep','复刻池')+subChip('pu','普池/周年庆')+
+    '</span></div>';
+
+  let bodyHTML, count;
+  if(isTime){
+    const all=pools.slice().sort((a,b)=>String(a.start||'').localeCompare(String(b.start||'')));
+    const gno=new Map(); all.forEach((p,i)=>gno.set(p,i+1));  // 全局序号按开始时间正序固定，不随正倒序切换变化
+    const years=[...new Set(all.map(p=>String(p.start||'').slice(0,4)).filter(Boolean))].sort().reverse();
+    const ys=allPoolAsc?years.slice().reverse():years;
+    const groups=ys.map(y=>({
+      title:y+'年',
+      rows:all.filter(p=>String(p.start||'').slice(0,4)===y).map(p=>{
+        const suffix=isReprint(p)?'·复刻':'';
+        const up=[p.up1,p.up2].filter(Boolean).join(' / ')||String(p.kind||'');
+        return {no:0,gno:gno.get(p),name:p.name+suffix,up:up,period:poolPeriodShort(p),ongoing:isOpen(p),upcoming:isUpcoming(p)};
+      })
+    })).filter(g=>g.rows.length);
+    groups.forEach(g=>g.rows.forEach((r,i)=>{r.no=i+1}));
+    count=all.length;
+    bodyHTML=schTableRows([],rev,groups,false,false,true);
+  }else{
+    // 按卡池排序：全部=三段合一；点子按钮=只显示该段（各自独立编号，不接续总序）
+    const g=scheduleGroups();
+    const parts=[];
+    const showLimit=allPoolKind==='all'||allPoolKind==='limit';
+    const showRep=allPoolKind==='all'||allPoolKind==='rep';
+    const showPu=allPoolKind==='all'||allPoolKind==='pu';
+    if(showLimit)parts.push('<div class="ap-sec"><div class="ap-sechd">限定 UP 池 · '+g.limit.length+'个</div>'+schTableRows(g.limit,rev)+'</div>');
+    if(showRep)parts.push((parts.length?'<div class="sch-div"></div>':'')+'<div class="ap-sec"><div class="ap-sechd">复刻池 · '+g.repAll.length+'个</div>'+schTableRows(null,rev,[{title:'限定复刻',rows:g.repLimit},{title:'常驻复刻',rows:g.repChang}])+'</div>');
+    if(showPu)parts.push((parts.length?'<div class="sch-div"></div>':'')+'<div class="ap-sec"><div class="ap-sechd">普池/周年池 · '+g.pu.length+'个</div>'+schTableRows(g.pu,rev,null,true,true)+'</div>');
+    bodyHTML=parts.join('');
+    count=(showLimit?g.limit.length:0)+(showRep?g.repAll.length:0)+(showPu?g.pu.length:0);
+  }
+  const tip='<div class="sch-tip"><span>共 '+count+' 个卡池</span>'+
+    '<span class="fig-toggle sch-rev" data-act="allrev">'+(rev?'倒序 ▼':'正序 ▲')+'</span></div>';
+  return '<div class="allpools-page">'+
+    '<div class="allpools-sticky">'+
+      '<div class="subhd allpools-hd">全部卡池汇总</div>'+
+      modes+tip+
+    '</div>'+
+    '<div class="stat-card slim sch-card"><div class="sch-body">'+
+      bodyHTML+
+    '</div></div>'+
+  '</div>';
+}
 
 function subOverviewHTML(){
   const o=overall();
@@ -2337,7 +2441,6 @@ function subOverviewHTML(){
   const miss=missingChars();
   const g=scheduleGroups();
   const totalPools=g.limit.length+g.pu.length+g.repAll.length;
-  const rev=!schAsc;   // 默认倒序（最新在上）
   // 卡片 + 紧贴其下的展开区，纵向堆叠：展开内容永远属于**它自己那张卡**
   const pair=(card,body)=>({card:card,body:body});
   // --- 抽卡总览 ---
@@ -2355,23 +2458,10 @@ function subOverviewHTML(){
         (meta[n]&&meta[n].attr?'<img loading="eager" class="attr-icon" src="'+attrImg(meta[n].attr)+'" alt="'+meta[n].attr+'"  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceAttr&&window._replaceAttr(this,\''+meta[n].attr+'\')"/>':'')+
         '</div><span class="nm">'+escHtml(n)+'</span></div>').join('')+
       '</div></div></div>':'');
-  // --- 卡池排期：3 张排期卡，各自展开在自身下方 ---
-  // 「倒序/正序」切换按钮（放在表头右上的 tip 行）
-  const revBtn='<span class="fig-toggle sch-rev" data-act="schrev">'+(rev?'倒序 ▼':'正序 ▲')+'</span>';
-  // 排期卡：标题行与展开内容合并进同一张框（sch-card + 内嵌 sch-body，单一边框，标题底边作分隔）
-  const cLimit='<div class="stat-card slim sch-card"><div class="sch-hd" data-act="schlimit"><div class="lbl fixw">限定 UP 池排期</div><div class="val align">'+g.limit.length+'<small>个</small></div>'+
-      '<span class="fig-toggle">'+(schLimit?'收起 ▲':'展开 ▾')+'</span></div>'+
-      (schLimit?'<div class="sch-body"><div class="sch-tip"><span>共 '+g.limit.length+' 个</span>'+revBtn+'</div>'+
-        '<div class="ovw-scroll ovw-list">'+schTableRows(g.limit,rev)+'</div></div>':'')+'</div>';
-  const cPu='<div class="stat-card slim sch-card"><div class="sch-hd" data-act="schpu"><div class="lbl fixw">普池/周年池排期</div><div class="val align">'+g.pu.length+'<small>个</small></div>'+
-      '<span class="fig-toggle">'+(schPu?'收起 ▲':'展开 ▾')+'</span></div>'+
-      (schPu?'<div class="sch-body"><div class="sch-tip"><span>共 '+g.pu.length+' 个</span>'+revBtn+'</div>'+
-        '<div class="ovw-scroll ovw-list">'+schTableRows(g.pu,rev,null,true,true)+'</div></div>':'')+'</div>';
-  const cRep='<div class="stat-card slim sch-card"><div class="sch-hd" data-act="schrep"><div class="lbl fixw">复刻池排期</div><div class="val align">'+g.repAll.length+'<small>个</small></div>'+
-      '<span class="fig-toggle">'+(schRep?'收起 ▲':'展开 ▾')+'</span></div>'+
-      (schRep?'<div class="sch-body"><div class="sch-tip"><span>限定复刻 '+g.repLimit.length+' · 常驻复刻 '+g.repChang.length+'</span>'+revBtn+'</div>'+
-        '<div class="ovw-scroll ovw-list">'+schTableRows(null,rev,[{title:'限定复刻',rows:g.repLimit},{title:'常驻复刻',rows:g.repChang}])+
-        '</div></div>':'')+'</div>';
+  const cEntry='<div class="allpools-entry" data-act="allpools">'+
+    '<div class="ae-main"><span class="ae-title">卡池汇总</span><span class="ae-count">'+totalPools+'<small>个</small></span></div>'+
+    '<div class="ae-sub">按时间 / 按卡池查看全部排期</div>'+
+    '<span class="ae-go">查看详情 ›</span></div>';
     return '<div class="subhd ovhd"><span>抽卡总览</span><span class="ovhd-r">卡池数量</span></div>'+
     '<div class="stat-grid-2">'+
       '<div class="stat-card combi even">'+
@@ -2409,17 +2499,13 @@ function subOverviewHTML(){
       if(!ong.length)return '<div class="sch-ongoing"><div class="ong-title"><span>卡池进行中</span><span class="ong-count">0池</span></div><div class="ong-empty">当前无进行中的卡池</div></div>';
       const rows=ong.map(p=>{
         const up=(p.up1||p.up2)?((p.up1||'')+(p.up2?' / '+p.up2:'')+''):(p.kind||(p.type==='anniv'?'周年池':''));
-        return '<div class="ong-row"><b class="ong-name">'+escHtml(p.name)+'</b>'+
+        const suffix=isReprint(p)?'·复刻':(p.type==='limit'?'·限定':'');
+        return '<div class="ong-row"><b class="ong-name">'+escHtml(p.name)+suffix+'</b>'+
           '<span class="ong-up">'+escHtml(up)+'</span>'+
           '<span class="ong-dur">'+escHtml(poolPeriodShort(p))+'</span></div>';
       }).join('');
       return '<div class="sch-ongoing"><div class="ong-title"><span>卡池进行中</span><span class="ong-count">'+ong.length+'池</span></div>'+rows+'</div>';
-    })()+
-    '<div class="stat-stack">'+
-      cLimit+
-      cRep+
-      cPu+
-    '</div>';
+    })()+cEntry;
 }
 /* 生成表体（列头 + 行）。rows 必须按组内时间升序存好（no = 1,2,3…）。
    rev = true 倒序渲染（最新在上）。
@@ -2427,18 +2513,19 @@ function subOverviewHTML(){
    给了 group 就按组分块渲染 —— 每组一个居中「卡池类型」表头 + 自己的列头，组内编号从 1 起。
    hideUp = true 时不渲染「UP 密探」列；showKind = true 时在「卡池名称」后插入「卡池类型」列。
    （普池/周年池：无 UP 密探，改用「卡池类型」列 —— 普池 / 300自选 / 18禁。） */
-function schTableRows(rows,rev,group,hideUp,showKind){
-  const rowCls=(hideUp?' no-up':'')+(showKind?' with-kind':'')+' sch-head';
+function schTableRows(rows,rev,group,hideUp,showKind,showGlobal){
+  const gc=showGlobal?' with-global':'';
+  const rowCls=gc+(hideUp?' no-up':'')+(showKind?' with-kind':'')+' sch-head';
   const colHead='<div class="sch-row'+rowCls+'">'+
-    '<span class="sch-no"></span>'+
+    '<span class="sch-no">'+(showGlobal?'年内<i class="sch-gno">/总序</i>':'')+'</span>'+
     '<span class="sch-name">卡池名称</span>'+
     (showKind?'<span class="sch-kind">卡池类型</span>':'')+
     (hideUp?'':'<span class="sch-up">UP 密探</span>')+
     '<span class="sch-time">持续时间</span></div>';
   const rowHTML=r=>{
-    const cls=(hideUp?' no-up':'')+(showKind?' with-kind':'')+(r.ongoing?' ongoing':(r.upcoming?' soon':''));
+    const cls=gc+(hideUp?' no-up':'')+(showKind?' with-kind':'')+(r.ongoing?' ongoing':(r.upcoming?' soon':''));
     return '<div class="sch-row'+cls+'">'+
-      '<span class="sch-no">'+r.no+'</span>'+
+      '<span class="sch-no">'+r.no+(showGlobal?'<i class="sch-gno">/'+r.gno+'</i>':'')+'</span>'+
       '<span class="sch-name">'+escHtml(r.name)+'</span>'+
       (showKind?'<span class="sch-kind">'+(r.kind?escHtml(r.kind):'<b class="sch-empty">—</b>')+'</span>':'')+
       (hideUp?'':'<span class="sch-up">'+(r.up?escHtml(r.up):'<b class="sch-empty">—</b>')+'</span>')+
@@ -3072,10 +3159,10 @@ function unreachedText(p){
     else w++;}
   const head='<span class="unN">'+n+'</span>抽';
   const k=u1+u2;
-  if(!r.length)return '<span class="un">'+head+'<span class="muted">未出</span></span>';
+  if(!r.length)return '<span class="un">'+head+'<span class="udot">·</span><span class="muted">未出</span></span>';
   const upNm=[u1?p.up1:null,u2?p.up2:null].filter(Boolean).join(' / ');
-  const mid=k?'<span class="upn">'+k+'</span>'+(upNm?'<span class="upnm">'+escHtml(upNm)+'</span>':''):'';
-  const tail=w?'<span class="warpw">歪'+w+'</span>':'';
+  const mid=k?'<span class="udot">·</span><span class="upn">'+k+'</span>'+(upNm?'<span class="upnm">'+escHtml(upNm)+'</span>':''):'';
+  const tail=w?'<span class="udot">·</span><span class="warpw">歪'+w+'</span>':'';
   return '<span class="un">'+head+mid+tail+'</span>';
 }
 
