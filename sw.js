@@ -1,16 +1,21 @@
 /* 如鸢招募 · Service Worker（本地缓存，加载过一次后秒开、断网也能用） */
-const VERSION = 'v1203v';
+const VERSION = 'v1203z';
 const CORE_CACHE = 'yiruan-core-' + VERSION;
 /* 图片缓存名**不带代码版本号**：改代码（0920m→n→o…）不再清空 120 张图，
    只有真正换了图片内容时才手动 bump IMG_VERSION。 */
 const IMG_VERSION = 'i0926a';
 const IMG_CACHE  = 'yiruan-img-' + IMG_VERSION;
+/* SheetJS 组件（xlsx.full.min.js，约 861KB）单独存一份，缓存名同样不带代码版本号：
+   CORE_CACHE 每次 bump VERSION 都会换新名字、旧缓存被 activate 清掉，放进去会让用户
+   每次更新都重下 861KB。它也不进 install 的 CORE 预缓存，改由页面 load 后发 PRECACHE
+   消息在后台空闲时悄悄预取，不拖慢 SW 安装和首屏。 */
+const XLSX_CACHE = 'yiruan-xlsx-v1';
+const XLSX_URL   = new URL('./xlsx.full.min.js', self.location.href).href;
 
 /* 核心文件：安装时立即缓存 */
 const CORE = [
   './',
   './index.html',
-  './xlsx.full.min.js',
   './manifest.webmanifest',
   './images/appicon.png'
 ];
@@ -156,7 +161,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CORE_CACHE && k !== IMG_CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CORE_CACHE && k !== IMG_CACHE && k !== XLSX_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -193,6 +198,27 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  // SheetJS 组件：命中后台预取缓存就直接本地返回（零流量、瞬间完成）；
+  // 没命中（预取还没跑完 / 预取失败）才联网，成功后顺手存进 XLSX_CACHE；
+  // 离线且缓存里也没有时明确失败，由页面的 ensureXLSX() 给出「请检查网络」提示。
+  if (u.href === XLSX_URL) {
+    e.respondWith((async () => {
+      let hit = null;
+      try { hit = await caches.match(XLSX_URL); } catch (err) {}
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res && res.status === 200) {
+          try { (await caches.open(XLSX_CACHE)).put(XLSX_URL, res.clone()); } catch (err) {}
+        }
+        return res;
+      } catch (err) {
+        return new Response('', { status: 504, statusText: 'offline' });
+      }
+    })());
+    return;
+  }
+
   // 页面 / 脚本：网络优先（保证能拿到新版本），断网时回退本地缓存
   e.respondWith(
     fetch(req).then(res => {
@@ -205,10 +231,13 @@ self.addEventListener('fetch', e => {
   );
 });
 
-/* 后台预缓存全部图片：由页面 load 后 postMessage 触发，不抢首屏带宽 */
+/* 后台预缓存：由页面 load 后 postMessage 触发，不抢首屏带宽。
+   两路并行：① 全部图片；② SheetJS 组件（再延后 1.5s 启动，让首屏和图片先走完）。
+   组件不进 install 的 CORE，所以不会拖慢 SW 安装 / 新版本激活；失败静默，
+   首次点导入/导出时仍有 ensureXLSX() 按需加载兜底。 */
 self.addEventListener('message', e => {
   if (!e.data || e.data.type !== 'PRECACHE') return;
-  e.waitUntil((async () => {
+  const imgTask = (async () => {
     const c = await caches.open(IMG_CACHE);
     for (const p of IMAGES) {
       try {
@@ -216,5 +245,13 @@ self.addEventListener('message', e => {
         if (!hit) await c.add(p);
       } catch (err) { /* 单张失败不影响其余 */ }
     }
-  })());
+  })();
+  const xlsxTask = (async () => {
+    await new Promise(r => setTimeout(r, 1500));
+    try {
+      const c = await caches.open(XLSX_CACHE);
+      if (!(await c.match(XLSX_URL))) await c.add(XLSX_URL);
+    } catch (err) { /* 预取失败不影响页面 */ }
+  })();
+  e.waitUntil(Promise.all([imgTask, xlsxTask]));
 });
