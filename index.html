@@ -36,7 +36,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   body{background:var(--bg)}
 }
 .bak-remind{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a22;font-size:12.5px;line-height:1.5}
-.bak-remind .bak-go{color:#b07d2b;font-weight:700;cursor:pointer;text-decoration:underline;margin-left:4px}
+.bak-remind .bak-txt{display:block;min-width:0}
+.bak-remind .bak-acts{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:5px}
+.bak-remind .bak-go{color:#b07d2b;font-weight:700;cursor:pointer;text-decoration:underline}
+.bak-remind .bak-off{white-space:nowrap;font-size:11px;color:#a8916d;cursor:pointer}
+.bak-remind .bak-off:hover{color:#7a5a22}
 #bar{position:relative;height:38px;background:var(--bg);border-bottom:1px solid var(--line);
   display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
 #bar.hide{display:none}
@@ -140,11 +144,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ============ 普池 / UP池 统计块（参考图1样式） ============ */
 .two{display:flex;gap:8px;margin-bottom:12px}
-.sb{flex:1;background:#fdf6e9;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.sb h4{margin:0;padding:10px 8px;font-size:14px;font-weight:700;color:#5b3a1c;text-align:center;background:linear-gradient(180deg,#ecd5a5,#dcbf7a);border-bottom:1px solid #c8a96a;letter-spacing:.5px;text-shadow:0 1px 1px rgba(255,250,235,.6)}
-.sb .body{padding:8px 14px;background:#fdf6e9}
+.sb{flex:1;background:#fffdf8;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sb h4{margin:0;padding:10px 10px;font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;background:#fffdf8;border-bottom:1px solid var(--line);letter-spacing:.5px}
+.sb h4::before{content:'';width:4px;height:14px;background:linear-gradient(180deg,var(--gold),#a06c1f);border-radius:2px;flex:0 0 4px}
+.sb .body{padding:8px 14px;background:#fffdf8}
 .sb .ln{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink);padding:1.5px 0;line-height:1.3}
-.sb .ln b{font-size:14.5px;font-weight:700;color:#5b3a1c}
+.sb .ln b{font-size:14.5px;font-weight:700;color:var(--ink)}
 
 /* ============ 池子列表 ============ */
 .sech{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 8px}
@@ -155,8 +160,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .home-search-wrap.has-text .home-search{padding-right:28px}
 .home-clear{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:18px;height:18px;line-height:17px;text-align:center;border-radius:50%;color:var(--soft);font-size:15px;cursor:pointer;user-select:none}
 .home-clear:active{color:var(--gold)}
-.home-tools{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.home-tools{flex:0 0 auto;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;justify-content:flex-end}
 .home-tools .fig-toggle{padding:3px 10px}
+.home-tools .prev-all{font-size:11px}
+.home-tools .prev-all.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.home-tools .prev-all.on:hover{background:var(--gold)}
 .home-extra-hint{margin:6px 2px 0;padding:9px 12px;border:1px dashed #c8a96a;border-radius:8px;background:#fbf3df;color:#8a6a35;font-size:11.5px;text-align:center;cursor:pointer;user-select:none}
 .home-extra-hint:active{background:#f5e8c8}
 .sech .t{font-size:14px;font-weight:700;flex:0 0 auto;white-space:nowrap;writing-mode:horizontal-tb}
@@ -1544,6 +1552,12 @@ function act(a,el){
   else if(a==='chars')go('chars')
   else if(a==='allpools')go('allpools')
   else if(a==='annivtoggle'){annivOpen=!annivOpen;applyHomeFilter();}
+  else if(a==='prevall'){
+    const list=homeFilterList();
+    if(prevAllOpen()){prevOpens={};}
+    else{list.forEach(p=>{prevOpens[p.id]=1});}
+    applyHomeFilter();
+  }
   else if(a==='homeinc'){homeIncDrawn=!homeIncDrawn;const ib=$('#homeIncSw');if(ib)ib.classList.toggle('on',homeIncDrawn);applyHomeFilter();}
   else if(a==='homeincdrawn'){homeIncDrawn=true;const ib=$('#homeIncSw');if(ib)ib.classList.add('on');applyHomeFilter();}
   else if(a==='extranomore'){homeExtraHintOff=true;lsSet('yiruanPool_extra_hint_off','1');applyHomeFilter();}
@@ -1798,7 +1812,7 @@ function homeHTML(){
         <div class="ln"><span>总次数</span><b>${s.puStat.totalDraw}</b></div>
         <div class="ln"><span>总绝密数</span><b>${s.puStat.totalSecret}</b></div>
         <div class="ln"><span>平均出绝密次数</span><b>${s.puStat.avgDraw}</b></div>
-        <div class="ln"><span>垫池抽数</span><b>${s.puStat.dai}</b></div>
+        <div class="ln"><span>总垫池抽数</span><b>${s.puStat.dai}</b></div>
       </div>
     </div>
     <div class="sb">
@@ -1809,7 +1823,7 @@ function homeHTML(){
         <div class="ln"><span>UP角色总数</span><b>${s.upStat.upCount}</b></div>
         <div class="ln"><span>平均出绝密次数</span><b>${s.upStat.avgDraw}</b></div>
         <div class="ln"><span>小保底不歪比例</span><b>${s.upStat.warpRate}%</b></div>
-        <div class="ln"><span>垫池抽数</span><b>${s.upStat.dai}</b></div>
+        <div class="ln"><span>总垫池抽数</span><b>${s.upStat.dai}</b></div>
       </div>
     </div>
   </div>
@@ -1823,6 +1837,7 @@ function homeHTML(){
       <span class="home-clear" id="homeClear" data-act="homeclear" hidden>×</span>
     </span>
     <span class="home-tools">
+      <span class="fig-toggle prev-all${prevAllOpen()?' on':''}" id="prevAllBtn" data-act="prevall">${prevAllLabel()}</span>
       <span class="a" data-act="chars">密探库 ›</span>
     </span>
   </div>
@@ -1845,6 +1860,17 @@ function homeFilterList(){
     });
   }
   return list;
+}
+function prevAllOpen(){
+  const list=homeFilterList();
+  return list.length>0 && list.every(p=>!!prevOpens[p.id]);
+}
+function prevAllLabel(){
+  return prevAllOpen()?'收起缩略图 ▴':'展开缩略图 ▾';
+}
+function syncPrevAllBtn(){
+  const el=$('#prevAllBtn');
+  if(el){el.textContent=prevAllLabel();el.classList.toggle('on',prevAllOpen());}
 }
 // 智能提示：未开启「含抽过密探」时，若某关键字命中了「抽到过但非UP/卡池名」的池，提示可一键展开
 function homeExtraHint(qs){
@@ -1904,6 +1930,7 @@ function applyHomeFilter(){
   box.innerHTML=poolListHTML(homeFilterList()) + homeExtraHint(qs);
   box.querySelectorAll('[data-act]').forEach(el=>el.onclick=(e)=>{e.stopPropagation();act(el.dataset.act,el)});
   syncHomeSearchUI();
+  syncPrevAllBtn();
 }
 // 搜索框文字 + × 状态与 homeSearch 变量同步：整页 render() 重建输入框后也能恢复，不会丢字/丢×
 function syncHomeSearchUI(){
@@ -2298,16 +2325,22 @@ function subTabBar(){
 
 // 久未备份提醒：默认超过 3 天没备份就温和提示（备份/恢复都会刷新时间戳）
 function backupReminderHTML(){
+  if(lsGet('yiruanPool_prev_bakoff')==='1')return '';
   const t=parseInt(lsGet('yiruanPool_prev_lastbackup')||'0',10);
   const DAY=86400000;
   if(!t||isNaN(t)||(Date.now()-t)>3*DAY){
     const days=t?Math.floor((Date.now()-t)/DAY):0;
     const tip=t?('已 '+days+' 天没备份'):'还没备份过';
-    return '<div class="bak-remind">💡 '+tip+'，建议导出 Excel 或 JSON 存本地：Excel 仅当前账户，JSON 为全部账户。<span class="bak-go" onclick="window.__gotoExport&&window.__gotoExport()">去备份</span></div>';
+    return '<div class="bak-remind"><div class="bak-txt">💡 '+tip+'，建议导出 Excel 或 JSON 存本地：Excel 仅当前账户，JSON 为全部账户。</div><div class="bak-acts"><span class="bak-go" onclick="window.__gotoExport&&window.__gotoExport()">去备份</span><span class="bak-off" onclick="window.__bakOff&&window.__bakOff()">不再提示</span></div></div>';
   }
   return '';
 }
 window.__gotoExport=function(){subView='export';go('sub')};
+window.__bakOff=function(){
+  lsSet('yiruanPool_prev_bakoff','1');
+  const el=document.querySelector('.bak-remind');
+  if(el&&el.parentNode)el.parentNode.removeChild(el);
+};
 /** 备份/导出成功后调用：刷新「上次备份」时间戳，并让当前页的提醒条立刻消失（不用等下次重绘）。
     Excel 导出（当前账户）与 JSON 备份（全部账户）都算「已备份」，任一种即可让提示消失。 */
 function markBackedUp(){
