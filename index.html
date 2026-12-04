@@ -820,16 +820,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body data-page-node-id="ErwHfTIx8dEeLuNChKw3Y1">
 <script>
 (function(){
-  var KEY='littleyuan_visit_v1';
-  try{
-    if(localStorage.getItem(KEY)) return;
-    localStorage.setItem(KEY,'1');
+  function px(pageId){
     var img=new Image();
     img.className='visitor-px';
-    img.src='https://visitor-badge.laobi.icu/badge?page_id=qmqy.littleyuan';
+    img.src='https://visitor-badge.laobi.icu/badge?page_id='+pageId;
     img.alt='';img.referrerPolicy='no-referrer';
     img.setAttribute('aria-hidden','true');
     document.body.appendChild(img);
+  }
+  function today(){
+    var d=new Date(),p=function(n){return String(n).padStart(2,'0')};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  }
+  try{
+    if(!localStorage.getItem('littleyuan_visit_v1')){
+      localStorage.setItem('littleyuan_visit_v1','1');
+      px('qmqy.littleyuan');
+    }
+  }catch(e){}
+  try{
+    var key='littleyuan_visit_daily_'+today();
+    if(!localStorage.getItem(key)){
+      localStorage.setItem(key,'1');
+      px('qmqy.littleyuan.daily');
+    }
   }catch(e){}
 })();
 </script>
