@@ -3361,6 +3361,18 @@ document.querySelectorAll('#topnav .navtab').forEach(el=>{
   },{passive:false});
 })();
 
+(function(){
+  function blurSearchOutside(e){
+    var hs=document.activeElement;
+    if(!hs||hs.id!=='homeSearch')return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('.home-search-wrap'))return;
+    hs.blur();
+  }
+  document.addEventListener('pointerdown',blurSearchOutside,true);
+  document.addEventListener('click',blurSearchOutside,true);
+})();
+
 load();go('home');
 
 /* Service Worker：图片加载过一次后存入手机本地缓存，之后打开直接本地读取（秒开、断网也能看） */
