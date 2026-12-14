@@ -219,12 +219,18 @@ button{font:inherit;color:inherit;cursor:pointer}
   padding:3px 5px;border-bottom-right-radius:6px;letter-spacing:0;
   white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.3);
 }
-/* 预告池（还没到上线日）：首页卡整体置灰 + 名字后灰色「待上线」小角标 */
+/* 预告池（还没到上线日）：首页卡整体置灰 */
 .pool.soon .art-img{filter:grayscale(.7) brightness(.92)}
 .pool.soon .pn{background:linear-gradient(135deg,#a99a83,#7d7160)}
-.pool.soon .pn::after{content:'待上线';margin-left:6px;font-size:9px;font-weight:700;
-  color:#fff;background:rgba(255,255,255,.28);padding:1px 5px;border-radius:7px;vertical-align:1px}
 .pool.soon .pt{background:rgba(120,105,85,.92)}
+/* 首页卡右下角状态胶囊：待上线 / 进行中 / 已结束（形状同右上角 .pt 标签） */
+.pool .pstat{position:absolute;right:4px;bottom:0;z-index:4;
+  font-size:8px;font-weight:700;color:#fff;letter-spacing:0;
+  padding:2px 7px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.4);
+  text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pool .pstat.soon{background:linear-gradient(135deg,#8793a1,#5f6b7a)}
+.pool .pstat.ongoing{background:linear-gradient(135deg,#4e9e6a,#2f7a4b)}
+.pool .pstat.ended{background:linear-gradient(135deg,#a09890,#7a726a)}
 /* 上下留白收窄（11px→5px）：加了「距下次保底还需 X 抽」后变 4~5 行，
    靠压缩留白把整块文字装回图片高度内，卡片不再被撑高 */
 .pool .mt{flex:1;padding:3px 8px;display:flex;flex-direction:column;justify-content:center;background:#1f1611;color:#d8cbb8;min-width:0}
@@ -750,9 +756,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .uprow.uprow-1{grid-template-columns:repeat(1,1fr);max-width:140px;margin:0 auto 10px}
 .upc{position:relative;background:#fff;border:1px solid var(--line2);border-radius:8px;overflow:hidden;text-align:center;padding:3px}
 .upc.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold2)}
-.upc .up-frame{position:relative;width:100%;aspect-ratio:3/4;border:1px solid #d4bc9f;border-radius:5px;box-sizing:border-box;background:#fff;display:flex;align-items:center;justify-content:center}
+.upc .up-frame{position:relative;width:100%;aspect-ratio:3/4;border:1px solid #d4bc9f;border-radius:5px;box-sizing:border-box;background:#f7eddd;display:flex;align-items:center;justify-content:center}
 .upc .up-img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:3px;object-fit:cover}
-.upc .up-pl{color:#fff;font-weight:700;font-size:26px;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.upc .up-pl{color:#8c5f2b;font-weight:700;font-size:17px;writing-mode:vertical-rl;text-orientation:upright;letter-spacing:2px;line-height:1.1}
 /* 弹窗内属性图标：大、圆形、白边 */
 .upc .up-attr{position:absolute;right:3px;top:3px;width:20px;height:20px;z-index:2;border-radius:50%;background:#fff;padding:1px;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .upc .upnm{font-size:12px;padding:2px 6px;margin:3px 4px 4px;color:var(--ink);background:#fff;border:1px solid var(--gold2);border-radius:14px;font-weight:600;display:inline-block}
@@ -893,10 +899,11 @@ const SEED=[
  ['酆公珠','阳','神纪'],
 
  ['陈纪','水','诡道'],
- ['周忠','阴','岐黄']
+ ['周忠','阴','岐黄'],
+ ['蒯良','火','诡道'],['卢植','地','诡道']
 ];
 // 游戏出密探顺序（来自「卡池密探信息表」第 3 张表），1=最早出；UI 上按它倒序展示（曹丕最前、杨修最后）
-const CHAR_ORDER={'杨修':1,'鲁肃':2,'华佗':3,'陆逊':4,'吕蒙':5,'王粲':6,'郭嘉':7,'郭解':8,'贾诩':9,'孙尚香':10,'孙权':11,'马超':12,'张辽':13,'干吉':14,'周瑜':15,'令狐茂':16,'葛洪':17,'庞统':18,'荀彧':19,'蔡琰':20,'徐庶':21,'张角':22,'张仲景':23,'张鲁':24,'张修':25,'张郃':26,'刘豹':27,'张飞':28,'张闿':29,'戏学':30,'张邈':31,'太史慈':32,'黄盖':33,'甄宓':34,'甘宁':35,'张燕':36,'虞翻':37,'荀攸':38,'夏侯惇':39,'诸葛瑾':40,'诸葛诞':41,'孔融':42,'黄月英':43,'安期':44,'凌统':45,'董奉':46,'曹植':47,'祢衡':48,'蒯越':49,'司马徽':50,'诸葛亮':51,'刘繇':52,'满宠':53,'张绣':54,'朱然':55,'程昱':56,'士燮':57,'张昭':58,'董白':59,'马腾':60,'庞羲':61,'程普':62,'钟繇':63,'夏侯渊':64,'刘璋':65,'吕布':66,'曹丕':67,'庞德':68,'郭女王':69,'简雍':70,'法正':71,'酆公玖':72,'酆公珠':73,'陈纪':74,'周忠':75};
+const CHAR_ORDER={'杨修':1,'鲁肃':2,'华佗':3,'陆逊':4,'吕蒙':5,'王粲':6,'郭嘉':7,'郭解':8,'贾诩':9,'孙尚香':10,'孙权':11,'马超':12,'张辽':13,'干吉':14,'周瑜':15,'令狐茂':16,'葛洪':17,'庞统':18,'荀彧':19,'蔡琰':20,'徐庶':21,'张角':22,'张仲景':23,'张鲁':24,'张修':25,'张郃':26,'刘豹':27,'张飞':28,'张闿':29,'戏学':30,'张邈':31,'太史慈':32,'黄盖':33,'甄宓':34,'甘宁':35,'张燕':36,'虞翻':37,'荀攸':38,'夏侯惇':39,'诸葛瑾':40,'诸葛诞':41,'孔融':42,'黄月英':43,'安期':44,'凌统':45,'董奉':46,'曹植':47,'祢衡':48,'蒯越':49,'司马徽':50,'诸葛亮':51,'刘繇':52,'满宠':53,'张绣':54,'朱然':55,'程昱':56,'士燮':57,'张昭':58,'董白':59,'马腾':60,'庞羲':61,'程普':62,'钟繇':63,'夏侯渊':64,'刘璋':65,'吕布':66,'曹丕':67,'庞德':68,'郭女王':69,'简雍':70,'法正':71,'酆公玖':72,'酆公珠':73,'陈纪':74,'周忠':75,'蒯良':76,'卢植':77};
 const ORDER_NONE=9999; // 名单外密探（如庞德/郭女王，新池 UP 未录入）排到最末
 function seedMeta(){const m={};SEED.forEach(x=>m[x[0]]={attr:x[1],job:x[2],releaseOrder:CHAR_ORDER[x[0]]||ORDER_NONE});return m}
 let meta=seedMeta();
@@ -970,6 +977,7 @@ const POOL_CATALOG=[
  {name:'陈锡载周',type:'limit',tag:'限定UP池',up1:'陈纪',up2:'周忠',start:'2026-11-12',end:'2026-12-23'},
  // 2026-12-01 官方预告：文字先行，banner 等官方素材到位后第二批补
  {name:'负钟顾飞',type:'limit',tag:'限定复刻',up1:'钟繇',  up2:'张飞',  start:'2026-12-03',end:'2026-12-16'},
+ {name:'天机骏利',type:'limit',tag:'限定UP池',up1:'蒯良',  up2:'卢植',  start:'2026-12-17',end:'2027-01-13'},
  {name:'辕门遣将',type:'anniv',tag:'2周年池',kind:'2周年300自选',start:'2026-09-26',end:'2026-10-25',pick300:1,upPick:2,
   rule:'40次招募后必得绝密密探；开放期间可自选2位密探概率提升。每300次招募通过「征召册」自选密探1次（活动期间最多3次）。自选范围：仅含2026-09-26已加入「绣衣天下」卡池的密探。'}
 ];
@@ -1229,6 +1237,24 @@ function gameDay(){
 function isOpen(p){if(!p||!p.end)return false;if(p.start&&gameDay()<p.start)return false;return todayStr()<=p.end}
 /** 该池是否「待上线」：服务器日还没到上线日（05:00 前仍算前一天），排期表置灰 + 灰色「待上线」角标 */
 function isUpcoming(p){return !!(p&&p.start&&gameDay()<p.start)}
+function dayDiff(a,b){
+  const x=String(a).split('-').map(Number),y=String(b).split('-').map(Number);
+  return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/86400000);
+}
+function timeLeft(p){
+  const d=String(isUpcoming(p)?p.start:p.end).split('-').map(Number);
+  const target=isUpcoming(p)?new Date(d[0],d[1]-1,d[2],5,0,0):new Date(d[0],d[1]-1,d[2],23,59,59);
+  const mins=Math.max(0,Math.floor((target.getTime()-Date.now())/60000));
+  const dd=Math.floor(mins/1440),hh=Math.floor((mins%1440)/60);
+  return (dd?dd+'天':'')+hh+'时'+(isUpcoming(p)?'后':'');
+}
+/** 首页卡状态：待上线·x天x时后 / 进行中·剩x天x时 / 已结束·x天前（普池 end 为空 → 常驻） */
+function poolStatus(p){
+  if(isUpcoming(p))return {cls:'soon',txt:'待上线·'+timeLeft(p)};
+  if(p&&p.end&&todayStr()>p.end)return {cls:'ended',txt:'已结束·'+dayDiff(p.end,todayStr())+'天前'};
+  if(p&&p.end)return {cls:'ongoing',txt:'进行中·剩'+timeLeft(p)};
+  return {cls:'ongoing',txt:'常驻'};
+}
 /** 池子是否属于复刻（tag 含「复刻」）——复刻池密探早已在普池，不参与普池候选排除 */
 function isReprint(p){return !!p&&String(p.tag||'').indexOf('复刻')>=0}
 /** 首页卡池卡片右上角是否显示标签：普池/周年池等非 limit 池显示；
@@ -1238,24 +1264,24 @@ function showPoolTag(p){
   if(p.type!=='limit')return true;
   return isReprint(p);
 }
-/** '2024-10-01' → '2024/10/1'；空字符串原样返回 */
+/** '2024-10-01' → '2024.10.1'；空字符串原样返回 */
 function fmtDate(d){
   if(!d)return '';
   const m=String(d).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  return m?(m[1]+'/'+(+m[2])+'/'+(+m[3])):d;
+  return m?(m[1]+'.'+(+m[2])+'.'+(+m[3])):d;
 }
-/** 卡池活动期间显示：'2024/10/1~2024/11/18'；普池等永不结束的显示 '2024/9/26~永久'；无开始时间返回 '' */
+/** 卡池活动期间显示：'2024.10.1~2024.11.18'；普池等永不结束的显示 '2024.9.26~永久'；无开始时间返回 '' */
 function poolPeriod(p){
   if(!p||!p.start)return '';
   return fmtDate(p.start)+'~'+(p.end?fmtDate(p.end):'永久');
 }
-/** 排期表专用：年份只留后两位 → '2024-10-01' → '24/10/1'；空返回 '' */
+/** 排期表专用：年份只留后两位 → '2024-10-01' → '24.10.1'；空返回 '' */
 function fmtDateShort(d){
   if(!d)return '';
   const m=String(d).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  return m?(m[1].slice(-2)+'/'+(+m[2])+'/'+(+m[3])):d;
+  return m?(m[1].slice(-2)+'.'+(+m[2])+'.'+(+m[3])):d;
 }
-/** 排期表专用期间：'24/10/1~24/11/18'；永不结束显示 '24/9/26~永久' */
+/** 排期表专用期间：'24.10.1~24.11.18'；永不结束显示 '24.9.26~永久' */
 function poolPeriodShort(p){
   if(!p||!p.start)return '';
   return fmtDateShort(p.start)+'~'+(p.end?fmtDateShort(p.end):'永久');
@@ -1921,6 +1947,7 @@ function poolCardHTML(p){
         <span class="pd-period">${poolPeriodShort(p)}</span>
         <span class="pn">${p.name}</span>
         ${showPoolTag(p) ? `<span class="pt">${p.tag}</span>` : ''}
+        ${(()=>{const st=poolStatus(p);return `<span class="pstat ${st.cls}">${st.txt}</span>`})()}
       </div>
       <div class="mt">
         <span class="ln">总次数 <i>${p.stat.totalDraw}</i></span>
@@ -2320,7 +2347,7 @@ function renderUpCard(name,sel,tag){
   return '<div class="upc '+(sel?'sel':'')+'" data-up="'+name+'">'+
     '<div class="up-frame">'+
       '<img loading="eager" class="up-img" data-char-img="'+name+'" src="'+charImg(name)+'" alt="'+name+'"  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceWithFace&&window._replaceWithFace(this,\'char\',this.dataset.charImg,this.dataset.charImg)"/>'+
-      '<div class="up-pl">'+name[0]+'</div>'+
+      '<div class="up-pl">'+name+'</div>'+
       (attr?'<img loading="eager" class="up-attr" src="'+attrImg(attr)+'" alt=""  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceAttr&&window._replaceAttr(this,\''+attr+'\')"/>':'')+
     '</div>'+
     '<span class="upnm">'+name+'</span>'+
@@ -2331,6 +2358,7 @@ function renderPickedCard(name){
   return '<div class="upc sel" data-rs="1">'+
     '<div class="up-frame">'+
       '<img loading="eager" class="up-img" data-char-img="'+name+'" src="'+charImg(name)+'" alt="'+name+'"  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceWithFace&&window._replaceWithFace(this,\'char\',this.dataset.charImg,this.dataset.charImg)"/>'+
+      '<div class="up-pl">'+name+'</div>'+
       (attr?'<img loading="eager" class="up-attr" src="'+attrImg(attr)+'" alt=""  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceAttr&&window._replaceAttr(this,\''+attr+'\')"/>':'')+
     '</div>'+
     '<span class="upnm">'+name+'</span>'+
@@ -3279,6 +3307,7 @@ window._replaceWithFace=function(img, kind, key, name){
       box.appendChild(ph);
     }
   } else {
+    if(box.querySelector('.up-pl'))return;
     box.style.background='linear-gradient(135deg,#b99567,#8c5f2b)';
     box.style.display='flex'; box.style.alignItems='center';
     box.style.justifyContent='center'; box.style.flexDirection='column';
