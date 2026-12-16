@@ -351,7 +351,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   text-shadow:0 1px 1px rgba(0,0,0,.4);
 }
 /* 底部抽数条：默认金棕 */
-.cell .cell-overlay{position:absolute;left:0;right:0;bottom:0;height:18px;border-radius:0 0 6px 6px;
+.cell .cell-overlay{position:absolute;left:0;right:0;bottom:0;height:18px;border-radius:0;
   pointer-events:none;z-index:2;display:flex;align-items:center;justify-content:center;
   background:rgba(196,139,46,.85)}
 /* 超窄屏（≤340px）卡片更窄：抽数靠左让出右侧双金小标的位置，避免两者重叠 */
@@ -687,7 +687,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lk-rec-time-ro{font-size:10px;color:var(--soft);white-space:nowrap}
 .cell.rec.lucky-ring .frame{border:2px solid var(--gold2);box-shadow:0 0 0 1px rgba(255,255,255,.9) inset}
 /* 几金小标：放在底部抽数条里、抽数右侧；亮红底白字，与金棕抽数条强对比 */
-.cell .cell-overlay .lk-mark{position:absolute;right:1px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;
+.cell .cell-overlay .lk-mark{position:absolute;right:1px;top:50%;transform:translateY(calc(-50% + 1px));display:inline-flex;align-items:center;
   height:11px;padding:0 2px;margin:0;border-radius:2px;background:#e8f6ea;color:#1f8a43;font-size:8px;font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap}
 .sch-table{background:#fff}
 /* 排期卡：单一边框。标题行 .sch-hd 自带底边分隔线，展开内容 .sch-body 直接贴在下方（不再套内层框）
