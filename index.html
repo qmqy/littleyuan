@@ -260,6 +260,11 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:linear-gradient(90deg,transparent,rgba(196,139,46,.5),transparent)}
 /* 最新抽到的放最左，按"最新→最老"从左到右排（不满 5 个时整体靠左，不靠右） */
 .prev-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.prev-strip .prev-grid{row-gap:10px;column-gap:8px}
+.lk-grp-layer{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:6}
+.lk-grp{position:absolute;box-sizing:border-box;border:2px solid #176b34;border-radius:9px;pointer-events:none}
+.lk-grp.lk-grp-open-r{border-right-color:transparent;border-top-right-radius:0;border-bottom-right-radius:0}
+.lk-grp.lk-grp-open-l{border-left-color:transparent;border-top-left-radius:0;border-bottom-left-radius:0}
 @keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .addp{width:100%;padding:11px;border:1px dashed var(--gold2);background:transparent;border-radius:10px;color:var(--gold);font-size:14px;margin:2px 0 10px}
 
@@ -349,6 +354,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cell .cell-overlay{position:absolute;left:0;right:0;bottom:0;height:18px;border-radius:0 0 6px 6px;
   pointer-events:none;z-index:2;display:flex;align-items:center;justify-content:center;
   background:rgba(196,139,46,.85)}
+/* 超窄屏（≤340px）卡片更窄：抽数靠左让出右侧双金小标的位置，避免两者重叠 */
+@media (max-width:340px){.cell .cell-overlay{justify-content:flex-start;padding-left:5px}}
 .cell .cell-overlay .cnt{color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.45);letter-spacing:.5px}
 /* 唯一的例外：限定UP池里歪的密探（含序号与抽数条）= 红色 */
 .cell.cm-warp .cell-overlay{background:rgba(192,57,43,.85)}
@@ -568,6 +575,119 @@ button{font:inherit;color:inherit;cursor:pointer}
 .allpools-entry .ae-count small{font-size:11px;font-weight:600;margin-left:1px}
 .allpools-entry .ae-sub{grid-column:1;grid-row:2;font-size:10.5px;color:var(--soft);line-height:1.35}
 .allpools-entry .ae-go{grid-column:2;grid-row:1/3;justify-self:end;white-space:nowrap;font-size:11px;font-weight:700;color:var(--gold);padding:6px 10px;border:1px solid var(--gold2);border-radius:999px;background:#fff}
+.allpools-entry .ae-acts{grid-column:2;grid-row:1/3;justify-self:end;display:flex;align-items:center;gap:6px}
+.lucky-entry .ae-go{position:relative;grid-column:auto;grid-row:auto;justify-self:auto}
+.ae-expand{font-size:10.5px;font-weight:700;color:var(--gold);padding:5px 8px;border:1px solid var(--gold2);border-radius:999px;background:#fff;white-space:nowrap;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.ae-expand:active{background:#f5e9d0}
+.ae-new{position:absolute;top:-7px;right:-6px;background:#c62828;color:#fff;font-size:8px;font-weight:800;letter-spacing:.3px;padding:1px 4px;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap}
+#body.lucky-view{padding-top:0}
+.lucky-page .lucky-sticky{position:sticky;top:0;z-index:20;margin:0 -12px 8px;padding:12px 12px 7px;background:var(--bg);box-shadow:0 2px 6px rgba(75,53,32,.07)}
+.lucky-sticky .lk-hd{font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px}
+.lucky-sticky .lk-top-toggle{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--gold);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px 8px;cursor:pointer;user-select:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.lucky-sticky .lk-top-toggle:active{opacity:.65}
+.lucky-sticky .lk-hd::before{content:'';width:4px;height:14px;background:linear-gradient(180deg,var(--gold),#a06c1f);border-radius:2px}
+.lucky-sticky .lk-tip{font-size:10.5px;color:var(--soft);margin:6px 0 7px;line-height:1.5}
+.lk-pools{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;cursor:grab}
+.lk-pools:active{cursor:grabbing}
+.lk-pools .lk-p{position:relative;flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--soft);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;white-space:nowrap;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.lk-pools .lk-p.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.lk-pools .lk-p:active{opacity:.7}
+.lk-pools .lk-p.done::after{content:'✓';position:absolute;right:-1px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#fff;border:1px solid #a9cfa9;color:#2e7d32;font-size:8px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.lk-empty{font-size:12px;color:var(--soft);text-align:center;padding:28px 12px;line-height:1.8}
+.lk-cand{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:9px;overflow:hidden}
+.lk-cand-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;user-select:none}
+.lk-cand-n{font-size:13px;font-weight:800;color:var(--gold);white-space:nowrap}
+.lk-cand-meta{font-size:10.5px;color:var(--soft);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-golds{display:flex;padding:2px 12px 11px;gap:8px;flex-wrap:wrap}
+.lk-g{width:calc(20% - 7px);min-width:52px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.lk-g .frame{position:relative;width:100%;aspect-ratio:4/5;border:2px solid transparent;border-radius:6px;overflow:hidden;box-sizing:border-box;background:#fff}
+.lk-g.sel .frame{border-color:var(--gold2);box-shadow:0 0 0 1px #fff inset}
+.lk-g img{width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.lk-g .ck{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;font-weight:800;z-index:3}
+.lk-g.sel .ck{background:var(--gold);color:#fff;border-color:var(--gold)}
+.lk-g.off{cursor:default}
+.lk-g.off .ck{opacity:.35}
+.lk-g .attr-icon{position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;object-fit:cover;background:#e7d8bd;z-index:3}
+.lk-g-overlay{position:absolute;left:0;right:0;bottom:0;height:16px;background:rgba(120,93,60,.75);display:flex;align-items:center;justify-content:center}
+.lk-g-overlay .cnt{font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.lk-g .gp{display:block;text-align:center;font-size:9px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-cand-date{flex:0 0 100%;display:flex;justify-content:flex-end;margin-top:2px}
+.lk-cand-date .lk-date-inp{width:94px;max-width:100%}
+.lk-save{flex:0 0 100%;width:100%;margin:2px 0 0;padding:10px;border:0;border-radius:9px;background:var(--gold);color:#fff;font-size:13px;font-weight:800;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.lk-save.off{background:#cdbda6}
+.lk-saved-hd{font-size:13px;font-weight:800;color:var(--ink);margin:15px 0 8px;display:flex;align-items:center;gap:6px}
+.lk-saved-hd::before{content:'';width:4px;height:13px;background:var(--gold2);border-radius:2px;flex:0 0 4px}
+.lk-saved-title{white-space:nowrap;flex:0 0 auto}
+.lk-saved-tip{margin-left:auto;text-align:right;font-size:9.5px;font-weight:400;color:var(--soft);line-height:1.4;white-space:nowrap;min-width:0}
+@media (max-width:360px){.lk-saved-tip{font-size:8.5px}}
+@media (max-width:330px){.lk-saved-hd{gap:4px}.lk-saved-tip{font-size:7.2px}}
+.lk-rec{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 8px;margin-bottom:7px;flex-wrap:wrap}
+.lk-rec-names{flex:1;min-width:0;font-size:11px;color:var(--ink);line-height:1.4}
+.lk-rec-del{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a7f6f;background:#f4efe7;border:1px solid #e8e0d4;border-radius:6px;padding:4px 7px;line-height:1.2;cursor:pointer;user-select:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.lk-rec-del:active{background:#f8e6e3;color:#c0392b;border-color:#e6c3bd}
+/* 候选行：已记录/已排除 → 整行灰显，密探名后加标记 */
+.lk-cand.done{background:#f6f3ee;border-color:#e4ded4}
+.lk-cand.done .lk-cand-n,.lk-cand.done .lk-cand-meta{color:#a79e8f}
+.lk-flag{font-size:10px;font-weight:700;margin-left:3px}
+.lk-flag.rec{color:#9a9080}
+.lk-flag.ex{color:#b0392b}
+/* 排除按钮：展开区内，保存按钮下方 */
+.lk-ex{flex:0 0 100%;width:100%;margin:5px 0 0;padding:8px;border:1px solid var(--line2);border-radius:9px;
+  background:#fff;color:var(--soft);font-size:11.5px;font-weight:700;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.lk-ex:active{opacity:.7}
+.lk-ex.on{color:#b0392b;border-color:#e2b8b0;background:#fff6f4}
+/* 两个操作同一行：排除在左（次要）、保存为双金在右（更重要，框更长） */
+.lk-actrow{display:flex;gap:7px;width:100%;margin-top:3px}
+.lk-actrow .lk-ex{flex:0 1 38%;width:auto;margin:0;padding:9px 4px;font-size:11px}
+.lk-actrow .lk-ex.solo{flex:1 1 100%}
+.lk-actrow .lk-save{flex:1 1 62%;width:auto;margin:0;padding:9px 4px;font-size:12px}
+/* 已记录行：序号 + 卡池名 + 几金 + 时间 + 密探名（顺序同汇总行） */
+.lk-rec{flex-wrap:wrap;gap:3px}
+.lk-rec-no{flex:0 0 8px;width:8px;text-align:left;font-size:10px;font-weight:700;color:#a79a86;font-variant-numeric:tabular-nums}
+.lk-rec-pool{flex:0 0 62px;width:62px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.lk-pool-tag{display:inline-block;min-width:46px;max-width:100%;box-sizing:border-box;font-size:10px;font-weight:800;color:#7a551c;background:#f6e7c4;border:1px solid #e4cf9e;padding:2px 5px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;text-align:center}
+.lk-pool-tag.lk-pt-pu{color:#5e467e;background:#efe4f7;border-color:#ddcdea}
+.lk-pool-tag.lk-pt-ann{color:#8a6a22;background:#f9efc9;border-color:#e8d7a3}
+.lk-pool-tag.lk-pt-lrep{color:#7f4e25;background:#f4dcc5;border-color:#e3c2a3}
+.lk-pool-tag.lk-pt-crep{color:#6a5a48;background:#ebe2d6;border-color:#d7c8b5}
+.lk-rec-badge{flex:0 0 auto;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--gold2),var(--gold));padding:3px 8px;border-radius:999px;white-space:nowrap}
+.lk-rec-badge.lk-b3{background:linear-gradient(135deg,#e08a2a,#c96a1a)}
+.lk-rec-badge.lk-b4{background:linear-gradient(135deg,#c9522a,#a83c1f)}
+.lk-rec-badge.lk-b5{background:linear-gradient(135deg,#a8323a,#87232a)}
+.lk-rec-badge.lk-b6{background:linear-gradient(135deg,#7c4a2e,#5f3520)}
+.lk-rec-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap}
+.lk-rec-names{flex:1 1 auto;min-width:0}
+.lk-rec-names .lk-up{color:#d9820f;font-weight:800}
+.lk-rec-names .lk-warp{color:#5f5b55}
+.lk-rec-time{flex:0 0 auto;font-size:10px;color:var(--soft);cursor:pointer;border-bottom:1px dashed var(--line2)}
+.lk-rec-time:active{color:var(--gold2)}
+.lk-rec-time-add{flex:0 0 auto;font-size:10px;color:var(--soft);cursor:pointer;border-bottom:1px dashed var(--line2);opacity:.8;-webkit-tap-highlight-color:transparent}
+.lk-rec-time-add:active{color:var(--gold2);opacity:1}
+.lk-time-edit{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.lk-date-inp{position:relative;font-size:10px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='3' width='13' height='11' rx='1.5' fill='none' stroke='%23463a2c' stroke-width='1.4'/%3E%3Cpath d='M1.5 6.5h13M5 1.5v3M11 1.5v3' stroke='%23463a2c' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") no-repeat right 3px center/10px 10px;border:1px solid var(--gold2);border-radius:4px;padding:2px 15px 2px 3px;box-sizing:border-box;width:94px;cursor:pointer}
+.lk-date-inp::-webkit-calendar-picker-indicator{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+/* 欧皇时刻汇总（概览展开 / 欧皇时刻页内两处共用） */
+.lk-ov-sum{margin:12px 0 4px;padding:10px;background:var(--panel);border:1px solid var(--gold2);border-radius:10px}
+.lk-ov-sum.in-sub{margin:8px 0 2px}
+.lk-page-div{height:1px;background:linear-gradient(90deg,transparent,var(--line2) 12%,var(--line2) 88%,transparent);margin:22px 0 4px}
+.lk-sum-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.lk-summary{display:flex;flex-wrap:wrap;gap:6px;margin:0;flex:1;min-width:0}
+.lk-sum-sort{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--gold);background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px 8px;cursor:pointer;user-select:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.lk-sum-sort:active{opacity:.65}
+.lk-ov-empty{margin:8px 0 2px;padding:10px;border:1px dashed var(--line2);border-radius:9px;background:#fffaf0;font-size:11px;color:var(--soft);text-align:center;line-height:1.6}
+.lk-sum-tag{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;color:#8a6a35;background:#f3e6cd;border:1px solid #e4d0a8;border-radius:5px;padding:2px 7px;line-height:1.35;white-space:nowrap}
+.lk-sum-tag.lk-t3{color:#9a5b16;background:#f8e0bf;border-color:#eac796}
+.lk-sum-tag.lk-t4{color:#a34a1c;background:#f7d2b8;border-color:#e6b38f}
+.lk-sum-tag.lk-t5{color:#9c3a2a;background:#f3c4b5;border-color:#e0a594}
+.lk-sum-tag.lk-t6{color:#8f2f3a;background:#e8b2b2;border-color:#d99a9e}
+.lk-sum-rows{margin-top:2px}
+.lk-rec-ro{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:7px 2px;margin:0;gap:3px}
+.lk-rec-ro:last-child{border-bottom:0}
+.lk-rec-time-ro{font-size:10px;color:var(--soft);white-space:nowrap}
+.cell.rec.lucky-ring .frame{border:2px solid var(--gold2);box-shadow:0 0 0 1px rgba(255,255,255,.9) inset}
+/* 几金小标：放在底部抽数条里、抽数右侧；亮红底白字，与金棕抽数条强对比 */
+.cell .cell-overlay .lk-mark{position:absolute;right:1px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;
+  height:11px;padding:0 2px;margin:0;border-radius:2px;background:#e8f6ea;color:#1f8a43;font-size:8px;font-weight:800;line-height:1;letter-spacing:0;white-space:nowrap}
 .sch-table{background:#fff}
 /* 排期卡：单一边框。标题行 .sch-hd 自带底边分隔线，展开内容 .sch-body 直接贴在下方（不再套内层框）
    ⚠️ 选择器必须写满 .stat-card.slim.sch-card（0,3,0）：.stat-card.slim（0,2,0）的
@@ -632,7 +752,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .allpools-page .sch-head .sch-no{color:#9a8b73}
 .allpools-page .sch-head .sch-gno{color:#b6a587}
 .allpools-page .sch-no{text-align:left;padding-left:1px}
-.allpools-page .sch-row.ongoing .sch-name::after{content:none}
+.allpools-page .sch-row.with-global.ongoing .sch-name::after{content:none}
+.allpools-page .sch-row.with-global.soon .sch-name::after{content:none}
 .allpools-page .sch-up{font-size:10.5px;text-align:center}
 .allpools-page .sch-time{min-width:0}
 .allpools-page .sch-head{position:static}
@@ -703,9 +824,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank .ri .v .un .warpw{color:#857559;font-weight:600;margin-left:0}
 
 /* 导入面板 */
-.imp-pick{display:block;border:2px dashed var(--line2);border-radius:10px;padding:24px 12px;text-align:center;color:var(--soft);font-size:13px;cursor:pointer;background:#fffaf0;transition:all .2s;margin-bottom:11px}
+.imp-pick{display:block;border:2px dashed var(--line2);border-radius:10px;padding:15px 12px;text-align:center;color:var(--soft);font-size:12.5px;cursor:pointer;background:#fffaf0;transition:all .2s;margin-bottom:9px}
 .imp-pick:hover,.imp-pick.drag{border-color:var(--gold);background:#fdf6e9;color:var(--ink)}
-.imp-pick strong{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+.imp-pick strong{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
 .imp-pick input{display:none}
 .imp-result{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:9px;background:#fff}
 .imp-result h4{margin:0 0 7px;font-size:12.5px;color:var(--ink);display:flex;align-items:center;gap:5px}
@@ -716,11 +837,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .imp-result ul{margin:5px 0 0;padding-left:20px;font-size:11.5px;color:var(--ink);line-height:1.7}
 .imp-result ul li{word-break:break-all}
 .imp-result ul li.diff{color:#c0392b}
-.imp-actions{display:flex;gap:8px;margin-top:11px}
+.imp-actions{display:flex;gap:8px;margin:0 0 9px}
 .imp-actions .btn{flex:1;padding:9px 14px;font-size:13px;border-radius:8px;font-weight:600}
 
 /* 导出面板 */
 .exp-area{border:1px solid var(--line);border-radius:10px;padding:13px 15px;background:#fff;margin-bottom:13px}
+.imp-exp-div{height:1px;background:linear-gradient(90deg,transparent,var(--line2) 12%,var(--line2) 88%,transparent);margin:20px 0 6px}
+.imp-hint{margin:-5px 0 9px}
+.imp-hint2{margin:2px 0 9px}
 .exp-area p{margin:0 0 7px;font-size:11.5px;color:var(--soft);line-height:1.5}
 .exp-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;color:var(--ink);border-bottom:1px dashed #f0e5d0}
 .exp-row:last-child{border-bottom:none}
@@ -994,7 +1118,7 @@ function rid(){return 'p'+Date.now().toString(36)+'-'+(_ridSeq++)+'-'+Math.floor
 function rid2(){return rid()+'x'}
 /** 修复老存档里已产生的重复/缺失 id：保留第一个，其余重新生成（记录跟着对象走，不丢数据） */
 function fixDupIds(){const seen={};pools.forEach(p=>{if(!p.id||seen[p.id])p.id=rid();seen[p.id]=1})}
-function defPools(){return POOL_CATALOG.map(m=>({id:rid(),name:m.name,type:m.type,tag:m.tag,kind:m.kind||'',up1:m.up1||'',up2:m.up2||'',start:m.start||'',end:m.end||'',pity:40,joinedUps:m.type==='pu'?[]:undefined,rule:m.rule||'',pick300:m.pick300||0,upPick:m.upPick||0,sel300:[],selRchN:0,selRch:[],records:[],stat:{}}))}
+function defPools(){return POOL_CATALOG.map(m=>({id:rid(),name:m.name,type:m.type,tag:m.tag,kind:m.kind||'',up1:m.up1||'',up2:m.up2||'',start:m.start||'',end:m.end||'',pity:40,joinedUps:m.type==='pu'?[]:undefined,rule:m.rule||'',pick300:m.pick300||0,upPick:m.upPick||0,sel300:[],selRchN:0,selRch:[],records:[],luck:[],luckEx:[],stat:{}}))}
 /** v3 SEED 数据：xlsx「招募记录」表灌入的真实抽卡流水。仅 records 为空的池子在升级时被填充；用户已有数据不会被覆盖 */
 const SEED_POOL_RECORDS={};
 function defaultTag(t){if(t==='pu')return '普池';if(t==='limit')return '限定UP池';return ''}
@@ -1049,6 +1173,11 @@ function load(){
     if(p.tag==null)p.tag=defaultTag(p.type);
     if(p.name==='燕金募秀'&&p.tag==='2周年池')p.tag='18禁池';
     if(!p.stat)p.stat={}
+    // 欧皇时刻记录（老存档没有则初始化；已有数据原样保留）
+    if(!Array.isArray(p.records))p.records=[];
+    else p.records=p.records.filter(r=>r&&typeof r==='object');
+    if(!Array.isArray(p.luck))p.luck=[];
+    if(!Array.isArray(p.luckEx))p.luckEx=[];   // 已排除的候选（十连多金排除标记）
     // 300自选 / 累充自选 记录字段（老存档没有则初始化；已有数据原样保留）
     if(!Array.isArray(p.sel300))p.sel300=[];
     if(!Array.isArray(p.selRch))p.selRch=[];
@@ -1069,17 +1198,19 @@ function load(){
       if(p.start==null)p.start='';
       if(p.end==null)p.end='';
     }
+    luckFixDates(p);
   });
     // 增量同步：代码 POOL_CATALOG 里用户本地尚未拥有的池子，自动补建（只新增、不覆盖已有记录/保底）
     POOL_CATALOG.forEach(c=>{
       if(!pools.find(x=>x.name===c.name)){
-        pools.push({id:rid(),name:c.name,type:c.type,tag:c.tag,kind:c.kind||'',up1:c.up1||'',up2:c.up2||'',start:c.start||'',end:c.end||'',pity:40,joinedUps:c.type==='pu'?[]:undefined,rule:c.rule||'',pick300:c.pick300||0,upPick:c.upPick||0,sel300:[],selRchN:0,selRch:[],records:[],stat:{}});
+        pools.push({id:rid(),name:c.name,type:c.type,tag:c.tag,kind:c.kind||'',up1:c.up1||'',up2:c.up2||'',start:c.start||'',end:c.end||'',pity:40,joinedUps:c.type==='pu'?[]:undefined,rule:c.rule||'',pick300:c.pick300||0,upPick:c.upPick||0,sel300:[],selRchN:0,selRch:[],records:[],luck:[],luckEx:[],stat:{}});
       }
     });
 
   // 老账户存档里可能有历史自定义图（imgUrl）字段，这里一并清掉——页面已不使用自定义图
   Object.keys(meta).forEach(n=>{if(meta[n].imgUrl!=null)delete meta[n].imgUrl});
 
+  pools.forEach(p=>luckPruneStale(p));
   recalcAll();save();
   updateAccBtn();
 }
@@ -1217,25 +1348,25 @@ function inputModal(title,defVal,ph,onOk){
 }
 /* ===== 卡池上下线时间工具 =====
    start/end 均为 'YYYY-MM-DD'；end 为空 = 永不结束（普池）。
-   · 上线日按「服务器日」：每日 05:00 才算新一天，00:00~04:59 仍属前一天（gameDay）。
+   · 上线日按「服务器日」：每日 07:00 才算新一天，00:00~06:59 仍属前一天（gameDay）。
    · 结束日按真实时间：结束当天 23:59:59 才下（todayStr）。 */
 function todayStr(){
   const d=new Date();
   const p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
-/** 服务器日：05:00 前算前一天。用于判断卡池是否已上线（如负钟顾飞次日 05:00 后才出现）。 */
+/** 服务器日：07:00 前算前一天。用于判断卡池是否已上线（如负钟顾飞次日 07:00 后才出现）。 */
 function gameDay(){
   const d=new Date();
-  if(d.getHours()<5)d.setDate(d.getDate()-1);
+  if(d.getHours()<7)d.setDate(d.getDate()-1);
   const p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
 }
 /** 该池是否「进行中」：服务器日 ≥ 上线日，且真实今天 ≤ 结束日（结束日 23:59:59 才结束）。
-    00:00~04:59 新池尚未上线、旧池已过 23:59 结束，中间可能空窗，属预期。
+    00:00~06:59 新池尚未上线、旧池已过 23:59 结束，中间可能空窗，属预期。
     无结束日（普池）→ false（排期表里普池不标「进行中」）；未到上线日 → false（走 isUpcoming）。 */
 function isOpen(p){if(!p||!p.end)return false;if(p.start&&gameDay()<p.start)return false;return todayStr()<=p.end}
-/** 该池是否「待上线」：服务器日还没到上线日（05:00 前仍算前一天），排期表置灰 + 灰色「待上线」角标 */
+/** 该池是否「待上线」：服务器日还没到上线日（07:00 前仍算前一天），排期表置灰 + 灰色「待上线」角标 */
 function isUpcoming(p){return !!(p&&p.start&&gameDay()<p.start)}
 function dayDiff(a,b){
   const x=String(a).split('-').map(Number),y=String(b).split('-').map(Number);
@@ -1243,7 +1374,7 @@ function dayDiff(a,b){
 }
 function timeLeft(p){
   const d=String(isUpcoming(p)?p.start:p.end).split('-').map(Number);
-  const target=isUpcoming(p)?new Date(d[0],d[1]-1,d[2],5,0,0):new Date(d[0],d[1]-1,d[2],23,59,59);
+  const target=isUpcoming(p)?new Date(d[0],d[1]-1,d[2],7,0,0):new Date(d[0],d[1]-1,d[2],23,59,59);
   const mins=Math.max(0,Math.floor((target.getTime()-Date.now())/60000));
   const dd=Math.floor(mins/1440),hh=Math.floor((mins%1440)/60);
   return (dd?dd+'天':'')+hh+'时'+(isUpcoming(p)?'后':'');
@@ -1289,7 +1420,7 @@ function poolPeriodShort(p){
 
 /** 规则1 · 卡池候选排除：某密探 C 是卡池 Q 的 up，只要「Q 的结束时间 ≥ P 的上线时间」
     （即 P 上线时 Q 还没结束），C 就不能在 P 里选择/被抽到；反之 Q 在 P 上线前已结束，C 才进候选。
-    · 普池（绣衣天下）：它的"上线时间"按"当前服务器日"（gameDay，05:00 分界）算 → 等价于原来的"排除目前进行中的 UP 密探"。
+    · 普池（绣衣天下）：它的"上线时间"按"当前服务器日"（gameDay，07:00 分界）算 → 等价于原来的"排除目前进行中的 UP 密探"。
     · **排除来源只认「限定UP池」**：一个角色在它的「限定UP池」结束后才算进了普池，
       此后所有池子都能抽到它。复刻池（限定复刻 / 常驻复刻）**不参与**排除
       ——常驻角色本就在普池（开服即有），复刻也不改变角色的普池归属。
@@ -1401,8 +1532,11 @@ function overall(){
 }
 const $=s=>document.querySelector(s);
 let view='home', poolIdx=0, prevOpens={}, chF={attrs:[],jobs:[]};   // prevOpens：主页展开的缩略图集合（可同时展开多个，只受点击控制）
+let luckyPoolId='', luckyChecked={}, _luckyFromSub=false, luckEditT=-1, luckScroll=0, luckHideCand=false, luckSortAsc=true;  // 欧皇时刻：会话内交互态，不持久化
+function luckyCheckedOf(ci){if(!Array.isArray(luckyChecked[ci]))luckyChecked[ci]=[];return luckyChecked[ci]}
+let luckOvExpand=false;   // 概览汇总是否展开（会话内）
 let _viewScroll={};    // 每个视图离开时的滚动位置：从卡池详情返回首页时回到原处，不用重新往下翻
-let subView='overview'; // 副页内导航：overview / import / export / stats
+let subView='overview'; // 副页内导航：overview / stats / backup
 let _charsFromSub=false; // 本次进密探库是否来自「我的-概览」：决定返回时回「我的」还是首页
 let figOpen=false;      // 副页概览「全图鉴瑕」缩略图是否展开（仅会话内，不持久化）
 // 全部卡池汇总页：排序方向 + 年度筛选（独立页面，与三张分类表互不影响）
@@ -1458,27 +1592,67 @@ function go(v,push){
     _allFromSub=true; _charsFromSub=false;
     pushNav({kind:'view',view:'allpools',from:'sub'});
   }
+  else if(push && v==='lucky' && prev==='sub'){
+    _luckyFromSub=true; _charsFromSub=false; _allFromSub=false;
+    pushNav({kind:'view',view:'lucky',from:'sub'});
+  }
+  if(v==='lucky'){
+    luckMarkSeen();
+    const lps=luckyPools();
+    if(!lps.some(p=>p.id===luckyPoolId))luckyPoolId=lps[0]?lps[0].id:'';
+    const lp0=lps.find(p=>p.id===luckyPoolId);
+    const lc0=lp0?luckCandidates(lp0):[];
+    luckHideCand=!!(lc0.length&&lc0.every(c=>!!luckCandStatus(lp0,c)));
+  }
   $('#bk').classList.toggle('hide',v==='home'||v==='sub');
   $('#bar').classList.toggle('hide',v==='home'||v==='sub');   // 首页/个人页隐藏顶部栏（省空间）；详情页显示返回键
   // 子页面（卡池详情 pool / 密探库 chars）已经有返回键，顶部「招募记录/我的」是顶层切换入口，
   // 在这里没用还占地方 → 隐藏。两者互补：有 nav 就没 bar，有 bar 就没 nav。
-  $('#topnav').classList.toggle('hide',v==='pool'||v==='chars'||v==='allpools');
+  $('#topnav').classList.toggle('hide',v==='pool'||v==='chars'||v==='allpools'||v==='lucky');
   // 同步顶部 nav 高亮（主页/副页）
   document.querySelectorAll('#topnav .navtab').forEach(el=>{
-    el.classList.toggle('on',(v==='sub'&&el.dataset.nav==='sub')||((v==='home'||v==='pool'||v==='chars'||v==='allpools')&&el.dataset.nav==='home'));
+    el.classList.toggle('on',((v==='sub'||v==='lucky')&&el.dataset.nav==='sub')||((v==='home'||v==='pool'||v==='chars'||v==='allpools')&&el.dataset.nav==='home'));
   });
   _tabSwitch=true;
   // 池子详情依赖 draft、副页依赖 subView，上下文会变 → 这两个不复用，必须重建
-  if(v==='pool'||v==='sub')_viewDirty[v]=true;
+  if(v==='pool'||v==='sub'||v==='lucky')_viewDirty[v]=true;
   render(true);
 }
 
+/* 卡池 chip 区：保留原生滚动条；鼠标按住可直接横向拖动（触摸仍走原生滑动，手机习惯不变）。
+   拖动过的那次 click 要拦掉，避免松手时误切换卡池。 */
+function luckDragInit(lp){
+  lp.scrollLeft=luckScroll;
+  lp.onscroll=function(){luckScroll=this.scrollLeft;};
+  let down=false,moved=false,sx=0,sl=0,pid=null;
+  // 不在 pointerdown 时 capture：否则 click 会被重定向到容器，卡池名就点不动了。
+  // 只有真正拖动超过阈值后才 capture，此时松手的 click 由下方捕获监听拦掉。
+  lp.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0)return;
+    down=true;moved=false;sx=e.clientX;sl=lp.scrollLeft;pid=e.pointerId;lp._dragMoved=false;
+  });
+  lp.addEventListener('pointermove',e=>{
+    if(!down)return;
+    const dx=e.clientX-sx;
+    if(!moved&&Math.abs(dx)>4){moved=true;try{lp.setPointerCapture(pid)}catch(err){}}
+    if(moved){lp.scrollLeft=sl-dx;e.preventDefault();}
+  });
+  const end=()=>{
+    down=false;
+    if(moved){lp._dragMoved=true;setTimeout(()=>{lp._dragMoved=false;},0);}
+  };
+  lp.addEventListener('pointerup',end);
+  lp.addEventListener('pointercancel',end);
+  lp.addEventListener('pointerleave',()=>{if(!moved)down=false;});
+  lp.addEventListener('click',e=>{if(lp._dragMoved){e.stopPropagation();e.preventDefault();lp._dragMoved=false;}},true);
+}
 function render(restore){   // restore=true：挂载后恢复该视图的滚动位置（go() 视图切换时传；act 内局部重绘不传）
   const b=$('#body');
   const v=view;
   b.classList.toggle('pool-view',v==='pool');   // 招募页去掉 #body padding（两种 render 分支都要）
   b.classList.toggle('sub-view',v==='sub');     // 副页去掉 #body 顶部 padding：subtabs 吸顶贴最顶
   b.classList.toggle('allpools-view',v==='allpools'); // 汇总页去掉顶部 padding：吸顶控件贴最顶
+  b.classList.toggle('lucky-view',v==='lucky');       // 欧皇时刻：吸顶选池条贴最顶
   b.classList.toggle('chars-view',v==='chars'); // 密探库：筛选固定上方、只有网格滚动
   // tab 切换且缓存仍有效 → 把之前摘下的 DOM 直接挂回来，不重建（图片不必重新解码）
   if(_tabSwitch && _viewEl[v] && !_viewDirty[v]){
@@ -1493,9 +1667,14 @@ function render(restore){   // restore=true：挂载后恢复该视图的滚动�
   // 需要重建：摘下当前 pane（旧节点留在 _viewEl 里备用），挂上新的
   if(_curPane&&_curPane.parentNode)_curPane.parentNode.removeChild(_curPane);
   const pane=document.createElement('div');
-  pane.innerHTML = v==='home'?homeHTML():v==='pool'?poolHTML():v==='sub'?subHTML():v==='allpools'?allPoolsHTML():charsHTML();
+  pane.innerHTML = v==='home'?homeHTML():v==='pool'?poolHTML():v==='sub'?subHTML():v==='allpools'?allPoolsHTML():v==='lucky'?luckyHTML():charsHTML();
   b.appendChild(pane);
   _viewEl[v]=pane; _viewDirty[v]=false; _curPane=pane;
+  if(v==='lucky'){const lp=$('.lk-pools');if(lp)luckDragInit(lp);}
+  if(v==='home'){
+    prevGroupsInit();
+    if(!window._lkGrpResize){window._lkGrpResize=1;window.addEventListener('resize',()=>{if(view==='home')prevGroupsInit();});}
+  }
   if(restore)b.scrollTop=_viewScroll[v]||0;
   // 内部 data-act 元素不冒泡触发外层卡片
   b.querySelectorAll('[data-act]').forEach(el=>el.onclick=(e)=>{e.stopPropagation();act(el.dataset.act,el)});
@@ -1605,6 +1784,105 @@ function act(a,el){
   }
   else if(a==='chars')go('chars')
   else if(a==='allpools')go('allpools')
+  else if(a==='lucky')go('lucky')
+  else if(a==='lkexpand'){luckOvExpand=!luckOvExpand;_viewDirty['sub']=true;render();}
+  // ===== 欧皇时刻子页 =====
+  else if(a==='lkpool'){luckyPoolId=el.dataset.id;luckyChecked={};luckHideCand=false;_viewDirty['lucky']=true;render();$('#body').scrollTop=0;}
+  else if(a==='lktogglecand'){luckHideCand=!luckHideCand;luckyChecked={};_viewDirty['lucky']=true;render();}
+  else if(a==='lkpick'){
+    const card=el.closest('.lk-cand'),ci=card?+card.dataset.ci:-1;
+    const p=pools.find(x=>x.id===luckyPoolId),c=p&&ci>=0?luckCandidates(p)[ci]:null;
+    if(!p||!c)return;
+    if(luckCandStatus(p,c))return;
+    const arr=luckyCheckedOf(ci);
+    const k=el.dataset.k,i=arr.indexOf(k);
+    if(i>=0)arr.splice(i,1);else arr.push(k);
+    const picked=c.members.filter(g=>arr.indexOf(g.key)>=0);
+    el.classList.toggle('sel',arr.indexOf(k)>=0);
+    const btn=card.querySelector('.lk-save');
+    if(btn){
+      btn.classList.toggle('off',picked.length<2);btn.disabled=picked.length<2;
+      btn.textContent=picked.length>=2?('保存为'+luckNLabel(picked.length)):('勾选至少 2 张（已选 '+picked.length+'）');
+    }
+  }
+  else if(a==='lksave'){
+    const p=pools.find(x=>x.id===luckyPoolId);
+    if(!p)return;
+    const ci=+el.dataset.k;
+    const c=luckCandidates(p)[ci];
+    if(!c||el.disabled)return;
+    if(luckCandStatus(p,c))return toast('该组合已处理，无需重复记录');
+    const members=c.members.filter(g=>luckyCheckedOf(ci).indexOf(g.key)>=0);
+    if(members.length<2)return toast('请至少勾选 2 张金卡');
+    if(!Array.isArray(p.luck))p.luck=[];
+    const card=el.closest('.lk-cand');
+    const di=card&&card.querySelector('.lk-date-inp');
+    const dv=di&&di.value?di.value.replace(/-/g,'.'):'';
+    p.luck.push({n:members.length,keys:members.map(g=>g.key),sig:luckSig(c),t:dv||luckDefaultDate(p)});
+    delete luckyChecked[ci];
+    save();_viewDirty['lucky']=true;_viewDirty['home']=true;markAllDirty();render();
+    toast('已记录'+luckNLabel(members.length));
+  }
+  else if(a==='lkex'){
+    const p=pools.find(x=>x.id===luckyPoolId);
+    if(!p)return;
+    const ci=+el.dataset.k;
+    const c=luckCandidates(p)[ci];
+    if(!c)return;
+    const st=luckCandStatus(p,c);
+    if(st==='rec')return toast('该组合已记录，请先删除下方对应记录');
+    const sig=luckSig(c);
+    if(!Array.isArray(p.luckEx))p.luckEx=[];
+    const i=p.luckEx.indexOf(sig);
+    if(i>=0)p.luckEx.splice(i,1); else p.luckEx.push(sig);
+    delete luckyChecked[ci];
+    save();_viewDirty['lucky']=true;markAllDirty();render();
+    toast(i>=0?'已取消排除':'已标注排除（不视为十连多金）');
+  }
+  else if(a==='lksort'){luckSortAsc=!luckSortAsc;_viewDirty['sub']=true;_viewDirty['lucky']=true;render();}
+  else if(a==='lktime'){
+    const k=+el.dataset.k;
+    luckEditT=k;
+    _viewDirty['lucky']=true;render();
+    const box=$('.lk-time-edit');
+    if(box){
+      const commit=()=>{
+        if(luckEditT!==k)return;
+        const b2=$('.lk-time-edit');
+        const p0=pools.find(x=>x.id===luckyPoolId);
+        if(!p0||!Array.isArray(p0.luck)){luckEditT=-1;return;}
+        const rec=p0.luck[k];
+        if(!rec){luckEditT=-1;return;}
+        const di=b2?b2.querySelector('.lk-date-inp'):null;
+        const dv=di?di.value:'';
+        rec.t=dv?dv.replace(/-/g,'.'):luckDefaultDate(p0);
+        if(rec.tm!=null)delete rec.tm;
+        luckEditT=-1;
+        save();_viewDirty['lucky']=true;markAllDirty();render();
+      };
+      const di0=box.querySelector('.lk-date-inp');
+      if(di0){
+        di0.addEventListener('change',commit);
+        try{ if(typeof di0.showPicker==='function')di0.showPicker(); }catch(err){}
+      }
+      box.addEventListener('focusout',()=>{
+        setTimeout(()=>{
+          if(luckEditT!==k)return;
+          const b2=$('.lk-time-edit');
+          if(b2&&b2.contains(document.activeElement))return;
+          commit();
+        },120);
+      });
+    }
+  }
+  else if(a==='lkdel'){
+    const p=pools.find(x=>x.id===luckyPoolId);
+    if(!p||!Array.isArray(p.luck))return;
+    p.luck.splice(+el.dataset.k,1);
+    luckEditT=-1;
+    save();_viewDirty['lucky']=true;markAllDirty();render();
+    toast('已删除该欧气记录');
+  }
   else if(a==='annivtoggle'){annivOpen=!annivOpen;applyHomeFilter();}
   else if(a==='prevall'){
     const list=homeFilterList();
@@ -1721,6 +1999,247 @@ function act(a,el){
   }
 }
 
+/* ===== 欧皇时刻：候选簇计算 + 金卡稳定标识 =====
+   每条记录 {charName, drawCount}，drawCount=距上次金卡几抽；累加得每张金的绝对抽数位置。
+   一次十连覆盖连续 10 抽 → 首尾两张金的位置差 ≤9 才可能同处一次十连。 */
+/** 每张金卡的绝对位置与稳定 key：key=charName@idx@absDraw，三重防误圈 */
+function luckGolds(p){
+  const r=(p&&p.records)||[];let acc=0;
+  return r.map((rc,i)=>{acc+=(+rc.drawCount||0);return {i:i,name:String(rc.charName||''),abs:acc,key:String(rc.charName||'')+'@'+i+'@'+acc}});
+}
+/** 列出所有"跨度≤9且≥2张"的连续金段；去掉被完全包含的（部分重叠的都保留，避免漏掉更紧的那组）。
+   返回 [{a,b,lo,hi,span,members}]，members 为 luckGolds 的连续切片。 */
+function luckCandidates(p){
+  const g=luckGolds(p),out=[];
+  for(let a=0;a<g.length;a++){
+    for(let b=a+1;b<g.length;b++){
+      const span=g[b].abs-g[a].abs;
+      if(span>9)break;                       // 同 a 下 b 越大跨度越大，可提前中断
+      out.push({a:a,b:b,lo:g[a].abs,hi:g[b].abs,span:span,members:g.slice(a,b+1)});
+    }
+  }
+  return out.filter(x=>!out.some(y=>y!==x&&y.a<=x.a&&x.b<=y.b&&(y.a<x.a||x.b<y.b)));
+}
+/** 几金文案 */
+function luckCnNum(n){
+  n=Math.floor(+n||0);
+  const d=['零','一','二','三','四','五','六','七','八','九'];
+  if(n<10)return d[n]||String(n);
+  if(n<20)return '十'+(n%10?d[n%10]:'');
+  if(n<100){const a=Math.floor(n/10),b=n%10;return d[a]+'十'+(b?d[b]:'');}
+  return String(n);
+}
+function luckNLabel(n){n=+n;return n===2?'双金':luckCnNum(n)+'金'}
+function luckNCls(n){const k=+n;return k<=2?'2':k>=6?'6':String(k)}
+/** 当前卡池里真实存在的金卡 key 集合 */
+function luckKeySet(p){
+  const s={};luckGolds(p).forEach(g=>{s[g.key]=1});return s;
+}
+/** 清理失效的多金记录与排除标记：引用的金卡已不存在（记录被删/密探或抽数被改）时对应移除 */
+function luckPruneStale(p){
+  if(!p)return;
+  const ks=luckKeySet(p);
+  if(Array.isArray(p.luck)){
+    p.luck=p.luck.filter(s=>{
+      if(!s)return false;
+      if(s.manual)return true;
+      const keys=Array.isArray(s.keys)?s.keys:[];
+      return keys.length>=2&&keys.every(k=>ks[k]);
+    });
+  }
+  if(Array.isArray(p.luckEx)){
+    p.luckEx=Array.from(new Set(p.luckEx.filter(s=>{
+      const keys=String(s).split('|');
+      return keys.length>=2&&keys.every(k=>ks[k]);
+    })));
+  }
+}
+/** 首页记录变更后同步多金记录：保留仍存在的金卡并重映射 key（序号/绝对抽数可能整体平移），
+    涉及被删/被改金卡的记录整条移除，排除标记同理；手动记录不动 */
+function luckSyncRecords(p,oldRecs){
+  if(!p)return;
+  oldRecs=Array.isArray(oldRecs)?oldRecs:[];
+  const recs=Array.isArray(p.records)?p.records:[];
+  const goldsOf=rs=>{let acc=0;return rs.map((rc,i)=>{acc+=(+rc.drawCount||0);return {key:String(rc.charName||'')+'@'+i+'@'+acc}})};
+  const og=goldsOf(oldRecs),ng=goldsOf(recs);
+  const n=oldRecs.length,m=recs.length;
+  const eq=(a,b)=>String(a.charName||'')===String(b.charName||'')&&(+a.drawCount||0)===(+b.drawCount||0);
+  const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+    dp[i][j]=eq(oldRecs[i],recs[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const mapKey={};
+  for(let i=0,j=0;i<n&&j<m;){
+    if(eq(oldRecs[i],recs[j])){mapKey[og[i].key]=ng[j].key;i++;j++;}
+    else if(dp[i+1][j]>=dp[i][j+1])i++;
+    else j++;
+  }
+  const remap=ks=>{
+    const out=[];let ok=true;
+    (ks||[]).forEach(k=>{const nk=mapKey[k];if(nk==null)ok=false;else out.push(nk);});
+    return ok?out:null;
+  };
+  if(Array.isArray(p.luck)){
+    p.luck=p.luck.filter(s=>{
+      if(!s)return false;
+      if(s.manual)return true;
+      const ks=remap(s.keys);
+      if(!ks||ks.length<2)return false;
+      s.keys=ks;
+      if(s.sig){
+        const sigK=String(s.sig).split('|').map(k=>mapKey[k]);
+        s.sig=sigK.every(x=>x!=null)?sigK.join('|'):'';
+      }
+      return true;
+    });
+  }
+  if(Array.isArray(p.luckEx)){
+    const out=[];
+    p.luckEx.forEach(s=>{
+      const ks=String(s).split('|').map(k=>mapKey[k]);
+      if(ks.every(x=>x!=null)&&ks.length>=2)out.push(ks.join('|'));
+    });
+    p.luckEx=Array.from(new Set(out));
+  }
+}
+/** 金卡是否已被某条欧气记录圈中：命中返回该记录，否则 null */
+function luckMarkOf(p,key){
+  const arr=(p&&p.luck)||[];
+  for(let i=0;i<arr.length;i++)if((arr[i].keys||[]).indexOf(key)>=0)return arr[i];
+  return null;
+}
+/** 候选签名：members 的 key 按序拼接，同一组金卡恒定，用于标记该候选已记录/已排除 */
+function luckSig(c){return c.members.map(g=>g.key).join('|')}
+/** 候选状态：''=未处理 / 'rec'=已记录 / 'ex'=已排除（已排除优先） */
+function luckCandStatus(p,c){
+  const sig=luckSig(c);
+  if((p.luckEx||[]).indexOf(sig)>=0)return 'ex';
+  const ks=c.members.map(g=>g.key);
+  const hit=(p.luck||[]).some(s=>{
+    if(s.sig&&s.sig===sig)return true;
+    const sk=s.keys||[];
+    return ks.filter(k=>sk.indexOf(k)>=0).length>=2;   // 老数据无 sig：2 张以上命中即算已记录
+  });
+  return hit?'rec':'';
+}
+/** 日期统一成 YYYY.MM.DD（旧数据里的时分直接去掉） */
+function luckDateNorm(t){
+  const m=/^(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/.exec(String(t||'').trim());
+  if(!m)return '';
+  return m[1]+'.'+('0'+m[2]).slice(-2)+'.'+('0'+m[3]).slice(-2);
+}
+function luckTodayDate(){
+  const d=new Date();
+  return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2);
+}
+/** 记录默认日期：普池与进行中的卡池按当天，其余卡池按开池日期 */
+function luckDefaultDate(p){
+  if(p&&p.type!=='pu'){
+    if(p.end&&isOpen(p))return luckTodayDate();
+    const d=luckDateNorm(p.start);
+    if(d)return d;
+  }
+  return luckTodayDate();
+}
+/** 旧记录归一：只保留日期，空值按卡池默认日期补齐 */
+function luckFixDates(p){
+  if(!p||!Array.isArray(p.luck))return;
+  const def=luckDefaultDate(p);
+  p.luck.forEach(s=>{
+    if(!s||typeof s!=='object')return;
+    s.t=luckDateNorm(s.t)||def;
+    if(s.tm!=null)delete s.tm;
+  });
+}
+function luckTime(p,s){return luckDateNorm(s&&s.t)||luckDefaultDate(p)}
+function luckTimeDisp(t){return luckDateNorm(t)||String(t||'')}
+function luckDateInput(t){
+  const m=/^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(String(t||'').trim());
+  return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';
+}
+/** 欧气汇总里卡池的展示名：普池显示「普池」，周年/活动池用类型标签（18禁、1周年池…），限定池仍用卡池名 */
+function luckPoolLabel(p){
+  if(!p)return '';
+  if(p.type==='pu')return '普池';
+  if(p.type==='anniv'||p.type==='special'){
+    let tag=String(p.tag||'').trim();
+    if(!tag){
+      const c=POOL_CATALOG.find(x=>x.name===p.name);
+      if(c)tag=String(c.tag||'').trim();
+    }
+    if(tag)return tag.indexOf('18禁')>=0?'18禁':tag;
+  }
+  return String(p.name||'');
+}
+/** 多金记录里密探名的配色：限定UP池/自选UP池的UP橙金高亮，其余深灰；普池等普通池不着色 */
+function luckNameCls(p,name){
+  if(!p||!(p.type==='limit'||p.upPick))return '';
+  const ups=[p.up1,p.up2].filter(Boolean);
+  if(!ups.length)return '';
+  return ups.indexOf(name)>=0?'lk-up':'lk-warp';
+}
+function luckNamesHTML(p,names,sep){
+  return (names||[]).map(n=>{
+    const c=luckNameCls(p,n);
+    return c?'<span class="'+c+'">'+escHtml(n)+'</span>':escHtml(n);
+  }).join(sep||' · ');
+}
+/* 概览入口 NEW：账户级「已看过的候选签名」基线，只有新冒出来的候选才提示（刷新不丢，不进备份） */
+const LUCK_SEEN_K=()=>'yiruanPool_prev_luckseen_'+curAccId;
+function luckSeen(){try{const a=JSON.parse(lsGet(LUCK_SEEN_K())||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function luckAllSigs(){const out=[];pools.forEach(p=>luckCandidates(p).forEach(c=>out.push(p.id+'#'+luckSig(c))));return out}
+function luckNewSigs(){const seen=luckSeen();return luckAllSigs().filter(s=>seen.indexOf(s)<0)}
+function luckMarkSeen(){lsSet(LUCK_SEEN_K(),JSON.stringify(luckAllSigs()))}
+/* 跨池汇总：把每个池的已记录（含手动新建）统一成可展示明细 */
+function luckAllRecords(){
+  const out=[];
+  pools.forEach(p=>(p.luck||[]).forEach((s,i)=>{
+    const g=luckGolds(p),byKey={};g.forEach(x=>byKey[x.key]=x);
+    const nm=s.manual&&Array.isArray(s.rows)?s.rows.map(r=>r.name):(s.keys||[]).map(k=>{const x=byKey[k];return x?x.name:String(k).split('@')[0]});
+    out.push({pool:p.name,poolId:p.id,poolRef:p,n:s.n,t:luckTime(p,s),names:nm,manual:!!s.manual,idx:i});
+  }));
+  return out;
+}
+/** 卡池标签分类：pu 普池(浅紫) / ann 周年活动池(浅金) / up 限定UP / lrep 限定复刻 / crep 常驻复刻 */
+function luckPoolKind(p){
+  if(!p)return 'up';
+  if(p.type==='pu')return 'pu';
+  if(p.type==='anniv'||p.type==='special')return 'ann';
+  const tag=String(p.tag||'');
+  if(tag.indexOf('常驻复刻')>=0)return 'crep';
+  if(tag.indexOf('限定复刻')>=0)return 'lrep';
+  return 'up';
+}
+function luckPoolTag(p,label){
+  const k=luckPoolKind(p);
+  return '<span class="lk-rec-pool"><span class="lk-pool-tag lk-pt-'+k+'">'+escHtml(label!=null?label:luckPoolLabel(p))+'</span></span>';
+}
+/* 只读汇总行：序号 + 卡池名 + 几金 + 时间 + 密探（与已记录行同版式） */
+function luckRecRow(r,no){
+  return '<div class="lk-rec lk-rec-ro"><span class="lk-rec-no">'+(no!=null?no:(r.no||''))+'</span>'+luckPoolTag(r.poolRef,luckPoolLabel(r.poolRef))
+    +'<span class="lk-rec-badge lk-b'+luckNCls(r.n)+'">'+luckNLabel(r.n)+'</span>'
+    +'<span class="lk-rec-mid">'+(r.t?'<span class="lk-rec-time-ro">'+escHtml(luckTimeDisp(r.t))+'</span>':'')
+    +'<span class="lk-rec-names">'+luckNamesHTML(r.poolRef,r.names)+'</span></span></div>';
+}
+/** 全局序号：按时间正序（最早=1），倒序时序号保持不变 */
+function luckNoMap(){
+  const asc=luckAllRecords().slice().sort((a,b)=>a.t===b.t?0:(a.t<b.t?-1:1));
+  const map={};asc.forEach((r,i)=>{map[r.poolId+'#'+r.idx]=i+1});
+  return map;
+}
+function luckSummaryHTML(extraCls){
+  const all=luckAllRecords();
+  if(!all.length)return '';
+  const asc=all.slice().sort((a,b)=>a.t===b.t?0:(a.t<b.t?-1:1));
+  asc.forEach((r,i)=>{r.no=i+1});
+  const disp=luckSortAsc?asc:asc.slice().reverse();
+  const cnt={};all.forEach(r=>{const k=r.n>=2?r.n:2;cnt[k]=(cnt[k]||0)+1});
+  const tags=Object.keys(cnt).sort((a,b)=>a-b).map(n=>'<span class="lk-sum-tag lk-t'+luckNCls(+n)+'">十连'+luckNLabel(+n)+' ×'+cnt[n]+'</span>');
+  return '<div class="lk-ov-sum '+(extraCls||'')+'">'
+    +'<div class="lk-sum-top"><div class="lk-summary">'+tags.join('')+'</div>'
+    +'<span class="lk-sum-sort" data-act="lksort">'+(luckSortAsc?'正序 ▲':'倒序 ▼')+'</span>'
+    +'</div>'
+    +'<div class="lk-sum-rows">'+disp.map(r=>luckRecRow(r,r.no)).join('')+'</div></div>';
+}
 // 招募页密探卡 / 预览条密探卡：左上序号（第几条被抽到）+ 底部长方形蒙版（UP/歪），蒙版上显示抽数（密探库仍用 .cell）
 function recordCellHTML(r,i,opts){
   const isLimit=opts.isLimit,up1=opts.up1,up2=opts.up2,hideName=opts.hideName,noEdit=opts.noEdit;
@@ -1729,12 +2248,13 @@ function recordCellHTML(r,i,opts){
   // 配色：默认金棕；仅限定UP池"歪"的密探标红（cm-warp）
   const toneCls=isWarp?'cm-warp':'';
   const attr=meta[r.charName]&&meta[r.charName].attr;
-  return '<div class="cell rec '+toneCls+(noEdit?' no-edit':'')+'" '+(noEdit?'':'data-act="editrec" data-i="'+i+'"')+'>'+
+  const lk=opts.luckMark;
+  return '<div class="cell rec '+toneCls+(lk?' lucky-ring':'')+(noEdit?' no-edit':'')+'"'+(opts.lkGrp!=null?' data-lk-grp="'+opts.lkGrp+'"':'')+' '+(noEdit?'':'data-act="editrec" data-i="'+i+'"')+'>'+
     '<span class="seq">'+(i+1)+'</span>'+
     '<div class="frame">'+
       '<img loading="eager" class="face-img" data-char-img="'+r.charName+'" src="'+charImg(r.charName)+'" alt="'+r.charName+'"  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceWithFace&&window._replaceWithFace(this,\'char\',this.dataset.charImg,this.dataset.charImg)"/>'+
       (attr?'<img loading="eager" class="attr-icon" src="'+attrImg(attr)+'" alt=""  onload="window._imgRetryOK&&window._imgRetryOK(this)" onerror="window._replaceAttr&&window._replaceAttr(this,\''+attr+'\')"/>':'')+
-      '<div class="cell-overlay"><span class="cnt">'+r.drawCount+'</span></div>'+
+      '<div class="cell-overlay"><span class="cnt">'+r.drawCount+'</span>'+(lk?'<span class="lk-mark">'+luckNLabel(lk.n)+'</span>':'')+'</div>'+
     '</div>'+
     (hideName?'':'<span class="nm">'+r.charName+'</span>')+'</div>';
 }
@@ -1986,6 +2506,7 @@ function applyHomeFilter(){
   box.querySelectorAll('[data-act]').forEach(el=>el.onclick=(e)=>{e.stopPropagation();act(el.dataset.act,el)});
   syncHomeSearchUI();
   syncPrevAllBtn();
+  prevGroupsInit();
 }
 // 搜索框文字 + × 状态与 homeSearch 变量同步：整页 render() 重建输入框后也能恢复，不会丢字/丢×
 function syncHomeSearchUI(){
@@ -2001,10 +2522,135 @@ function renderPrevStrip(p){
     return '<div class="prev-strip"><span class="ph" style="font-size:11px;color:var(--soft);text-align:center;display:block">暂无招募记录</span></div>';
   // 最新抽到的排最左；序号必须用"原始抽出索引"（先绑定 i 再 reverse，否则序号会从 1 重数）
   const inDrawOrder=(p.records||[]).map((r,i)=>({r,i})).reverse();
+  const golds=luckGolds(p);
+  const recGrp={};
+  (p.luck||[]).forEach((s,gi)=>{
+    if(s.manual||!Array.isArray(s.keys)||s.keys.length<2)return;
+    s.keys.forEach(k=>{const idx=+String(k).split('@')[1];if(recGrp[idx]==null)recGrp[idx]=gi;});
+  });
   return '<div class="prev-strip">'+
     '<div class="prev-grid">'+
-      inDrawOrder.map(({r,i})=>recordCellHTML(r,i,{isLimit:(p.type==='limit'||!!p.upPick),up1:p.up1,up2:p.up2,hideName:true,noEdit:true})).join('')+
+      inDrawOrder.map(({r,i})=>{
+        const g=golds[i], mark=g?luckMarkOf(p,g.key):null;
+        return recordCellHTML(r,i,{isLimit:(p.type==='limit'||!!p.upPick),up1:p.up1,up2:p.up2,hideName:true,noEdit:true,luckMark:mark,lkGrp:recGrp[i]});
+      }).join('')+
     '</div></div>';
+}
+
+/** 首页缩略图：给同一次多金记录的连续金卡外围画浅绿框；跨行时拆成上开右/下开左两个半开口框 */
+function prevGroupsInit(){
+  document.querySelectorAll('.prev-strip').forEach(strip=>{
+    const oldL=strip.querySelector('.lk-grp-layer');if(oldL)oldL.remove();
+    const grid=strip.querySelector('.prev-grid');if(!grid)return;
+    const cells=[...grid.querySelectorAll('.cell[data-lk-grp]')];
+    if(!cells.length)return;
+    const sr=strip.getBoundingClientRect();if(!sr.width)return;
+    const groups={};
+    cells.forEach(c=>{(groups[c.dataset.lkGrp]=groups[c.dataset.lkGrp]||[]).push(c);});
+    const layer=document.createElement('div');layer.className='lk-grp-layer';
+    Object.keys(groups).forEach(gid=>{
+      const rows=[];
+      groups[gid].forEach(c=>{
+        const r=c.getBoundingClientRect();
+        let row=rows.find(x=>Math.abs(x.top-r.top)<4);
+        if(!row){row={top:r.top,rs:[]};rows.push(row);}
+        row.rs.push(r);
+      });
+      rows.sort((a,b)=>a.top-b.top);
+      rows.forEach((row,ri)=>{
+        const left=Math.min(...row.rs.map(r=>r.left)),right=Math.max(...row.rs.map(r=>r.right));
+        const top=Math.min(...row.rs.map(r=>r.top)),bottom=Math.max(...row.rs.map(r=>r.bottom));
+        const b=document.createElement('div');
+        b.className='lk-grp'+(rows.length>1?(ri===0?' lk-grp-open-r':ri===rows.length-1?' lk-grp-open-l':''):'');
+        b.style.left=(left-sr.left-4)+'px';b.style.top=(top-sr.top-4)+'px';
+        b.style.width=(right-left+8)+'px';b.style.height=(bottom-top+8)+'px';
+        layer.appendChild(b);
+      });
+    });
+    strip.appendChild(layer);
+  });
+}
+/* ===== 欧皇时刻子页 ===== */
+function luckyPools(){return viewOrder().filter(p=>luckCandidates(p).length>0)}
+function luckyHTML(){
+  const ps=luckyPools();
+  if(!ps.length)return '<div class="lucky-page"><div class="lucky-sticky"><div class="lk-hd">👑欧皇时刻👑</div></div>'
+    +'<div class="lk-empty">当前没有卡池出现多金候选。<br>先在卡池里录入绝密记录，有连在一起的金卡时再来记录。</div>'
+    +luckSummaryHTML('in-page')+'</div>';
+  if(!ps.some(p=>p.id===luckyPoolId))luckyPoolId=ps[0].id;
+  const p=ps.find(x=>x.id===luckyPoolId), cands=luckCandidates(p), saved=p.luck||[];
+  const chip=ps.map(x=>{
+    const xc=luckCandidates(x);
+    const done=xc.length>0&&xc.every(c=>!!luckCandStatus(x,c));
+    return '<span class="lk-p'+(x.id===luckyPoolId?' on':'')+(done?' done':'')+'" data-act="lkpool" data-id="'+x.id+'">'+escHtml(x.name)+'</span>';
+  }).join('');
+  const hd='<div class="lucky-sticky"><div class="lk-hd">👑欧皇时刻👑'
+    +'<span class="lk-top-toggle" data-act="lktogglecand">'+(luckHideCand?'展开多金候选 ▾':'收起多金候选 ▲')+'</span></div>'
+    +(luckHideCand?'':'<div class="lk-tip">列出所有十连多金的组合可能（间隔 ≤9 抽），需确认哪些属实。勾选并保存后，会记录并回写到首页卡池缩略图。</div>'
+    +'<div class="lk-pools">'+chip+'</div>')+'</div>';
+  const nowDate=luckDateInput(luckDefaultDate(p));
+  const candsHTML=cands.length?cands.map((c,ci)=>{
+    const st=luckCandStatus(p,c);
+    const done=!!st;
+    const checked=luckyCheckedOf(ci);
+    const picked=done?[]:c.members.filter(g=>checked.indexOf(g.key)>=0);
+    const cards=c.members.map(g=>{
+      const on=!done&&checked.indexOf(g.key)>=0;
+      const nm=g.name||'—';
+      const attr=meta[g.name]&&meta[g.name].attr;
+      const rc=(p.records||[])[g.i]||{};
+      const dr=+rc.drawCount||0;
+      return '<div class="lk-g'+(on?' sel':'')+(done?' off':'')+'"'+(done?'':' data-act="lkpick" data-k="'+escHtml(g.key)+'"')+'>'
+        +'<div class="frame"><img loading="eager" src="'+charImg(g.name)+'" alt="'+escHtml(nm)+'" onerror="this.style.display=\'none\'"/>'
+        +'<span class="ck">✓</span>'
+        +(attr?'<img loading="eager" class="attr-icon" src="'+attrImg(attr)+'" alt="" onerror="this.style.display=\'none\'"/>':'')
+        +'<div class="lk-g-overlay"><span class="cnt">'+dr+'</span></div></div>'
+        +'<span class="gp">'+escHtml(nm)+'</span></div>';
+    }).join('');
+    const flag=st==='rec'?'<span class="lk-flag rec">（已记录）</span>':st==='ex'?'<span class="lk-flag ex">（已排除）</span>':'';
+    let act='';
+    if(st==='ex'){
+      act='<div class="lk-actrow"><button class="lk-ex on solo" data-act="lkex" data-k="'+ci+'">取消排除</button></div>';
+    }else if(!st){
+      const saveTxt=picked.length>=2?('保存为'+luckNLabel(picked.length)):('勾选至少 2 张（已选 '+picked.length+'）');
+      act='<div class="lk-actrow"><button class="lk-ex" data-act="lkex" data-k="'+ci+'">排除十连多金</button>'
+        +'<button class="lk-save'+(picked.length>=2?'':' off')+'" data-act="lksave" data-k="'+ci+'"'+(picked.length>=2?'':' disabled')+'>'+saveTxt+'</button></div>';
+    }
+    const dateEdit=!done
+      ?'<div class="lk-cand-date"><input type="date" class="lk-date-inp" value="'+nowDate+'"/></div>'
+      :'';
+    return '<div class="lk-cand'+(st?' done':'')+(st==='ex'?' excluded':'')+'" data-ci="'+ci+'">'
+      +'<div class="lk-cand-hd">'
+        +'<span class="lk-cand-n">疑似'+luckNLabel(c.members.length)+'</span>'
+        +'<span class="lk-cand-meta">跨 '+c.span+' 抽 · '+c.members.map(g=>escHtml(g.name)).join('、')+flag+'</span></div>'
+      +'<div class="lk-golds">'+cards+dateEdit+act
+        +'</div></div>';
+  }).join(''):'<div class="lk-empty">这个池子的金卡之间没有间隔 ≤9 抽的组合，<br>暂时没有可记录的十连多金。</div>';
+  const noMap=luckNoMap();
+  const savedOrder=saved.map((s,i)=>({s:s,i:i})).sort((x,y)=>{
+    const ta=luckTime(p,x.s),tb=luckTime(p,y.s);
+    if(ta===tb)return 0;
+    return (ta<tb?-1:1)*(luckSortAsc?1:-1);
+  });
+  const savedHTML=saved.length?savedOrder.map((o,pos)=>{
+    const s=o.s,i=o.i;
+    const nmArr=s.manual&&Array.isArray(s.rows)?s.rows.map(r=>r.name):(s.keys||[]).map(k=>String(k).split('@')[0]);
+    const tm=luckTime(p,s);
+    const editing=luckEditT===i;
+    const timeHtml=editing
+      ?'<span class="lk-time-edit"><input type="date" class="lk-date-inp" value="'+luckDateInput(tm)+'"/></span>'
+      :'<span class="lk-rec-time" data-act="lktime" data-k="'+i+'" title="点击修改日期">'+escHtml(luckTimeDisp(tm))+'</span>';
+    return '<div class="lk-rec'+(editing?' editing':'')+'"><span class="lk-rec-no">'+(noMap[p.id+'#'+i]||(pos+1))+'</span>'+luckPoolTag(p,luckPoolLabel(p))
+      +'<span class="lk-rec-badge lk-b'+luckNCls(s.n)+'">'+luckNLabel(s.n)+'</span>'
+      +'<span class="lk-rec-mid">'+timeHtml+'<span class="lk-rec-names">'+luckNamesHTML(p,nmArr)+'</span></span>'
+      +'<span class="lk-rec-del" data-act="lkdel" data-k="'+i+'">删除</span></div>';
+  }).join(''):'<div class="lk-empty">还没有保存的欧皇时刻记录。</div>';
+  return '<div class="lucky-page">'+hd
+    +(luckHideCand?'':'<div class="lk-saved-hd">可能的多金组合 · '+cands.length+'</div>'+candsHTML
+      +'<div class="lk-saved-hd"><span class="lk-saved-title">已记录 · '+saved.length+'</span><span class="lk-saved-tip">记录默认为开池日期（普池或进行中为当天）／点击日期可修改</span></div>'+savedHTML)
+    +(luckHideCand?'':'<div class="lk-page-div"></div>')
+    +luckSummaryHTML('in-page')
+    +'</div>';
 }
 
 // 由池子 id 反查 pools 数组里的真实索引（避免 viewOrder 渲染顺序影响编辑/savepool）
@@ -2199,12 +2845,12 @@ function onPopState(){
   // ⚠️ 用显式标记 _charsFromSub 判断，不读 history.state —— 用户「切过我的再回首页点密探库」时
   //    历史栈顶残留的仍是 sub 条目，读 state 会误跳回「我的」。
   if(view!=='home'){
-    const backTo=((view==='chars'&&_charsFromSub)||(view==='allpools'&&_allFromSub))?'sub':'home';
-    _charsFromSub=false; _allFromSub=false;
+    const backTo=((view==='chars'&&_charsFromSub)||(view==='allpools'&&_allFromSub)||(view==='lucky'&&_luckyFromSub))?'sub':'home';
+    _charsFromSub=false; _allFromSub=false; _luckyFromSub=false;
     go(backTo,false);
     return;
   }
-  _charsFromSub=false; _allFromSub=false;
+  _charsFromSub=false; _allFromSub=false; _luckyFromSub=false;
   // 已在首页：不拦截，让浏览器执行默认返回（退出网页）
 }
 window.addEventListener('popstate', onPopState);
@@ -2321,7 +2967,8 @@ function recModal(idx){
     const dl=$('#rm').querySelector('[data-del]');
     // 草稿模式：确认提交只写到 draft，不持久化；删除单条记录同样写 draft
     if(dl)dl.onclick=()=>{
-      p.records.splice(idx,1);recalc(p);poolInputSync();render();closeTopNav();toast('已删除（未保存）');
+      const oldRecs=(p.records||[]).slice();
+      p.records.splice(idx,1);luckSyncRecords(p,oldRecs);recalc(p);poolInputSync();render();closeTopNav();toast('已删除（未保存）');
     };
     $('#rm').querySelector('[data-ok]').onclick=()=>{
       if(!st.charName)return toast('请选择密探');
@@ -2331,8 +2978,10 @@ function recModal(idx){
       if(edit)test[idx]={charName:st.charName,drawCount:n};else test.push({charName:st.charName,drawCount:n});
       const err=validate(p,test);
       if(err)return toast(err);
+      const oldRecs=(p.records||[]).slice();
       if(edit)p.records[idx]={charName:st.charName,drawCount:n};
       else p.records.push({charName:st.charName,drawCount:n});
+      luckSyncRecords(p,oldRecs);
       recalc(p);
       poolInputSync();render();
       closeTopNav();toast('已记录（未保存，点底部「保存」同步到首页）');
@@ -2372,9 +3021,9 @@ function renderAddCard(lbl){
 
 /* ========== 副页（导入 / 导出 / 统计） ========== */
 
-// 顶部 subtabs（概览 / 导入 / 导出 / 统计）
+// 顶部 subtabs（概览 / 卡池统计 / 导入导出）
 function subTabBar(){
-  const tabs=[{k:'overview',t:'概览'},{k:'stats',t:'统计'},{k:'import',t:'导入'},{k:'export',t:'导出'}];
+  const tabs=[{k:'overview',t:'概览'},{k:'stats',t:'卡池统计'},{k:'backup',t:'导入/导出'}];
   return '<div class="subtabs" id="subtabs">'+tabs.map(x=>'<div class="stab'+(subView===x.k?' on':'')+'" data-sv="'+x.k+'">'+x.t+'</div>').join('')
     +'<button class="sacc" id="subAccBtn" title="切换账户">'+escHtml(accName())+'</button>'+'</div>';
 }
@@ -2391,7 +3040,7 @@ function backupReminderHTML(){
   }
   return '';
 }
-window.__gotoExport=function(){subView='export';go('sub')};
+window.__gotoExport=function(){subView='backup';go('sub')};
 window.__bakOff=function(){
   lsSet('yiruanPool_prev_bakoff','1');
   const el=document.querySelector('.bak-remind');
@@ -2408,8 +3057,7 @@ function markBackedUp(){
 function subHTML(){
   return subTabBar()+backupReminderHTML()+'<div id="subbody">'+
     (subView==='overview'?subOverviewHTML():
-     subView==='import'?subImportHTML():
-     subView==='export'?subExportHTML():
+     subView==='backup'?subImportHTML()+'<div class="imp-exp-div"></div>'+subExportHTML():
      subStatsHTML())+'</div>';
 }
 
@@ -2552,6 +3200,14 @@ function subOverviewHTML(){
     '<div class="ae-main"><span class="ae-title">卡池汇总</span><span class="ae-count">'+totalPools+'<small>个</small></span></div>'+
     '<div class="ae-sub">按时间 / 按卡池查看全部排期</div>'+
     '<span class="ae-go">查看详情 ›</span></div>';
+  const luckTotal=luckAllRecords().length;
+  const lEntry='<div class="allpools-entry lucky-entry" data-act="lkexpand">'+
+    '<div class="ae-main"><span class="ae-title">👑欧皇时刻👑</span><span class="ae-count">'+luckTotal+'<small>次</small></span></div>'+
+    '<div class="ae-sub">记录十连双金多金等</div>'+
+    '<div class="ae-acts">'+
+      '<span class="ae-expand" data-act="lkexpand">'+(luckOvExpand?'收起 ▲':'展开 ▾')+'</span>'+
+      '<span class="ae-go" data-act="lucky">去记录 ›'+(luckNewSigs().length?'<span class="ae-new">NEW</span>':'')+'</span>'+
+    '</div></div>'+(luckOvExpand?(luckTotal?luckSummaryHTML('in-sub'):'<div class="lk-ov-empty">点击“去记录”再来看看吧</div>'):'');
     return '<div class="subhd ovhd"><span>抽卡总览</span><span class="ovhd-r">卡池数量</span></div>'+
     '<div class="stat-grid-2">'+
       '<div class="stat-card combi even">'+
@@ -2567,6 +3223,8 @@ function subOverviewHTML(){
       '</div>'+
     '</div>'+
     '<div class="stat-stack">'+
+      // 欧皇时刻入口（放在全图鉴瑕密探上面）
+      lEntry+
       // 全图鉴瑕 卡 + 展开（放在密探库上面）
       // ⚠️ 不要在这里再套 miss.length 判断：cMiss 内部已区分「有瑕 / 满图鉴·恭喜」，
       //    外层再加一层会导致满图鉴时整块被置空，「恭喜殿下全图鉴！」永远不显示。
@@ -2671,19 +3329,18 @@ function subImportHTML(){
   const hasXLSX=typeof XLSX!=='undefined';
   // 举例文件名带当天日期（与导出/备份命名规则一致），不再写死过期示例
   const fn=exportFileName(), bj=backupName();
-  return '<div class="subhd">从 xlsx 导入招募数据</div>'+
-    '<div class="subhint">选择之前导出的 xlsx（<b>仅当前账户</b>）：有记录的池子<b>覆盖更新</b>，没抽的池子<b>保留不动</b>，新池子<b>自动补上</b>。'+(hasXLSX?'':'<br><span style="color:#7a5a3a">首次使用会自动加载组件（仅一次）</span>')+
+  return '<div class="subhd"><span>导入招募数据：<em class="exphl">单账户导xlsx表格，多账户导json文件</em></span></div>'+
+    '<div class="subhint imp-hint">1.选择之前导出的 xlsx（<b>仅当前账户</b>）：有记录的池子<b>覆盖更新</b>，没抽的池子<b>保留不动</b>，新池子<b>自动补上</b>。'+(hasXLSX?'':'<br><span style="color:#7a5a3a">首次使用会自动加载组件（仅一次）</span>')+
     '</div>'+
     '<label class="imp-pick" id="impPick">'+
-      '<strong>📂 选择 xlsx 文件 / 拖到此处</strong>'+
-      '<span>点击或拖入「'+fn+'」</span>'+
+      '<strong>📂 选择 xlsx 表格 / 拖到此处</strong>'+
+      '<span>文件名形如「'+fn+'」</span>'+
       '<input type="file" id="impFile" accept=".xlsx"/>'+
     '</label>'+
     '<div id="impResult"></div>'+
-    '<div class="subhd">从 JSON 备份恢复</div>'+
-    '<div class="subhint">换设备或清缓存后，选之前备份的 json（<b>全部账户</b>）即可恢复。点击右上角切换账户，当前页账户维持不变。</div>'+
+    '<div class="subhint imp-hint imp-hint2">2.换设备或清缓存后，选之前备份的 json（<b>全部账户</b>）即可恢复。点击右上角切换账户，当前页账户维持不变。</div>'+
     '<label class="imp-pick" id="bakPick">'+
-      '<strong>📂 选择备份 json / 拖到此处</strong>'+
+      '<strong>📂 选择 json文件 / 拖到此处</strong>'+
       '<span>文件名形如「'+bj+'」</span>'+
       '<input type="file" id="bakFile" accept=".json,application/json"/>'+
     '</label>';
@@ -2714,6 +3371,10 @@ function renderImpResult(){
   const spLines=upRows.filter(u=>u.special)
     .map(u=>u.special+' → '+(dOf(u.specialPity)>0?u.specialPity+'（垫 '+dOf(u.specialPity)+' 抽）':'未抽/40'));
   box.innerHTML=
+    ((limitPools.length||upRows.length||Object.keys(groupItems).length)?'<div class="imp-actions">'+
+      '<button class="btn pri" id="impApply">✅ 应用到代码</button>'+
+      '<button class="btn" id="impReload">清空重新选</button>'+
+    '</div>':'')+
     '<div class="imp-result"><h4>📋 表1 · 招募记录明细 <span class="tag ok">'+limitPools.length+' 池 / '+limCount+' 条 / '+limTotal+' 抽</span></h4>'+
     '<ul>'+limitPools.map(x=>{
       const known=!!pools.find(p=>p.name===x.name);
@@ -2733,11 +3394,7 @@ function renderImpResult(){
     (orderNew.length?orderNew.length+' 位密探顺序可用':'未检测到顺序')+'</span></h4>'+
     '<div class="subhint" style="margin:4px 0">'+
     (orderNew.length?'最早：'+orderNew.slice(0,3).join(' / ')+' … 最新：'+orderNew.slice(-3).join(' / ')+'（密探库按上线先后倒序展示）':'未传第三张表，密探库按当前顺序')+
-    '</div></div>'+
-    ((limitPools.length||upRows.length||Object.keys(groupItems).length)?'<div class="imp-actions">'+
-      '<button class="btn pri" id="impApply">✅ 应用到代码</button>'+
-      '<button class="btn" id="impReload">清空重新选</button>'+
-    '</div>':'');
+    '</div></div>';
 }
 
 /* SheetJS 加载：sw.js 会在页面 load 后后台预取 xlsx.full.min.js（约 861KB）存入独立缓存；
@@ -2876,7 +3533,9 @@ function applyImportToPools(){
         POOL_CATALOG.push({name:x.name,type:'limit',tag:'限定UP池',up1:'',up2:''});
       poolNew++;
     }
+    const oldRecs=p.records;
     p.records=x.items.map(it=>({charName:it.name,drawCount:it.drawCount}));
+    luckSyncRecords(p,oldRecs);
     limitWritten++;recWritten+=p.records.length;
   });
   // --- 表1 普池 / 周年池 / 特殊池组：按表头归位到对应池子（表里没有该组则不动）---
@@ -2892,7 +3551,7 @@ const _poolByGroupKey=k=>{
 Object.keys(gi).forEach(k=>{
   const items=gi[k]; if(!items||!items.length)return;
   const p=_poolByGroupKey(k);
-  if(p){ p.records=items.map(it=>({charName:it.name,drawCount:it.drawCount})); recWritten+=p.records.length; }
+  if(p){ const oldRecs=p.records; p.records=items.map(it=>({charName:it.name,drawCount:it.drawCount})); luckSyncRecords(p,oldRecs); recWritten+=p.records.length; }
 });
   // --- 表3 密探顺序：表内老→新，代码 UI 倒序展示 ---
   if(r.orderNew&&r.orderNew.length){
@@ -2913,24 +3572,24 @@ function exportFileName(){
 }
 function subExportHTML(){
   const o=overall();
-  return '<div class="subhd"><span>导出当前招募数据：<em class="exphl">单账户导Excel，多账户导json</em></span></div>'+
-    '<div class="exp-area">'+
+  return '<div class="subhd"><span>导出招募数据：<em class="exphl">单账户导xlsx表格，多账户导json文件</em></span></div>'+
+    '<div class="exp-btns">'+
+      '<div class="exp-grp">'+
+        '<div class="subhint">1.导出为 xlsx 表格（<b>仅当前账户</b>）</div>'+
+        '<button class="btn-down" id="expDownload">⬇ 下载 '+exportFileName()+'</button>'+
+      '</div>'+
+      '<div class="exp-grp">'+
+        '<div class="subhint">2.导出为 json 文件（<b>全部账户</b>）</div>'+
+        '<button class="btn-down" id="bakDownload" style="background:linear-gradient(180deg,#7a8c5a,#5f7043)">下载json（'+backupName()+'）</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="exp-area" style="margin-top:13px">'+
       '<p><b>当前数据快照</b></p>'+
       '<div class="exp-row"><span>限定池数量</span><span class="v">'+pools.filter(p=>p.type==='limit').length+'</span></div>'+
       '<div class="exp-row"><span>有数据的限定池</span><span class="v">'+pools.filter(p=>p.type==='limit'&&p.records.length).length+'</span></div>'+
       '<div class="exp-row"><span>总抽数</span><span class="v">'+o.totalDraw+'</span></div>'+
       '<div class="exp-row"><span>绝密密探抽出次数</span><span class="v">'+o.totalSecret+'</span></div>'+
       '<div class="exp-row"><span>密探库密探数</span><span class="v">'+names().length+'</span></div>'+
-    '</div>'+
-    '<div class="exp-btns">'+
-      '<div class="exp-grp">'+
-        '<button class="btn-down" id="expDownload">⬇ 下载 '+exportFileName()+'</button>'+
-        '<div class="subhint">导出为 xlsx 表格（<b>仅当前账户</b>），文件名带当天日期。</div>'+
-      '</div>'+
-      '<div class="exp-grp">'+
-        '<button class="btn-down" id="bakDownload" style="background:linear-gradient(180deg,#7a8c5a,#5f7043)">💾 备份 JSON（'+backupName()+'）</button>'+
-        '<div class="subhint">导出为 json 表格（<b>全部账户</b>），文件名带当天日期。<br/>换设备或清缓存后，到「导入」页选这个 json 恢复，点击右上角切换对应账户即可，当前页账户维持不变。</div>'+
-      '</div>'+
     '</div>';
 }
 
@@ -3028,10 +3687,20 @@ nonLimitItems.forEach((o,k)=>{
   const ordered=names().slice().sort((a,b)=>(meta[a].releaseOrder||ORDER_NONE)-(meta[b].releaseOrder||ORDER_NONE))
     .filter(n=>meta[n].releaseOrder!==ORDER_NONE);
   const orderRows=[['序列','密探库密探顺序（用户界面倒序）']].concat(ordered.map((n,i)=>[i+1,n]));
+  // --- 表4：欧皇时刻（各池已保存的几金记录；密探名与绝对抽数从 keys 反解） ---
+  const luckRows=[['卡池','几金','密探（按抽出顺序）','绝对抽数位置','日期']];
+  pools.forEach(p=>(p.luck||[]).forEach(s=>{
+    const g=luckGolds(p),byKey={};g.forEach(x=>byKey[x.key]=x);
+    const manual=s.manual&&Array.isArray(s.rows);
+    const names=manual?s.rows.map(r=>r.name):(s.keys||[]).map(k=>{const x=byKey[k];return x?x.name:String(k).split('@')[0]});
+    const abss=manual?s.rows.map(r=>r.draw):(s.keys||[]).map(k=>{const x=byKey[k];return x?x.abs:''});
+    luckRows.push([p.name,luckNLabel(s.n),names.join('、'),abss.join('、'),luckTime(p,s)]);
+  }));
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws1,'招募记录明细');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(upRows),'卡池+up密探');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(orderRows),'密探库密探顺序');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(luckRows),'欧皇时刻');
   XLSX.writeFile(wb,exportFileName());
   markBackedUp();   // 导出 Excel 也算备份过 → 顶部「久未备份」提醒立即消失
   toast('已导出 '+exportFileName());
@@ -3040,7 +3709,7 @@ nonLimitItems.forEach((o,k)=>{
 // ========== 副页 · JSON 备份 / 恢复 ==========
 function backupName(){
   const d=new Date();
-  return '小鸢助手备份'+String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)+'.'+d.getDate()+'.json';
+  return '小鸢助手'+String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)+'.'+d.getDate()+'.json';
 }
 function downloadText(name,text,mime){
   const blob=new Blob([text],{type:mime||'application/json;charset=utf-8'});
@@ -3081,8 +3750,16 @@ function sanitizePack(pack){
   const out=defPools().map(p=>{
     const b=bpools.find(x=>x.name===p.name);
     if(!b)return p;
-    p.records=(b.records||[]).map(r=>({charName:r.charName,drawCount:Number(r.drawCount)||0}));
+    p.records=(Array.isArray(b.records)?b.records:[]).filter(r=>r&&typeof r==='object').map(r=>({charName:r.charName,drawCount:Number(r.drawCount)||0}));
     if(b.pity!=null)p.pity=(+b.pity>=1&&+b.pity<=40)?Math.round(+b.pity):40;
+    p.luck=Array.isArray(b.luck)?b.luck.filter(x=>x&&x.n>=2&&(x.manual||(Array.isArray(x.keys)&&x.keys.length>=2))).map(x=>{
+      const o={n:x.n,keys:Array.isArray(x.keys)?x.keys:[],sig:x.sig||'',t:x.t||''};
+      if(x.manual){o.manual=true;o.rows=Array.isArray(x.rows)?x.rows.map(r=>({name:String(r.name||''),draw:+r.draw||0})):[];}
+      return o;
+    }):[];
+    luckFixDates(p);
+    p.luckEx=Array.isArray(b.luckEx)?b.luckEx.filter(x=>typeof x==='string'):[];
+    luckPruneStale(p);
     if(!p.up1&&b.up1)p.up1=b.up1;           // 只在代码没配时补齐，不覆盖代码
     if(!p.up2&&b.up2)p.up2=b.up2;
     return p;
@@ -3101,8 +3778,16 @@ function restoreFromJson(txt){
   d.pools.forEach(bp=>{
     const p=bp&&bp.name?pools.find(x=>x.name===bp.name):null;
     if(!p){skip++;return}
-    p.records=(bp.records||[]).map(r=>({charName:r.charName,drawCount:Number(r.drawCount)||0}));
+    p.records=(Array.isArray(bp.records)?bp.records:[]).filter(r=>r&&typeof r==='object').map(r=>({charName:r.charName,drawCount:Number(r.drawCount)||0}));
     if(bp.pity!=null)p.pity=(+bp.pity>=1&&+bp.pity<=40)?Math.round(+bp.pity):40;
+    p.luck=Array.isArray(bp.luck)?bp.luck.filter(x=>x&&x.n>=2&&(x.manual||(Array.isArray(x.keys)&&x.keys.length>=2))).map(x=>{
+      const o={n:x.n,keys:Array.isArray(x.keys)?x.keys:[],sig:x.sig||'',t:x.t||''};
+      if(x.manual){o.manual=true;o.rows=Array.isArray(x.rows)?x.rows.map(r=>({name:String(r.name||''),draw:+r.draw||0})):[];}
+      return o;
+    }):[];
+    luckFixDates(p);
+    p.luckEx=Array.isArray(bp.luckEx)?bp.luckEx.filter(x=>typeof x==='string'):[];
+    luckPruneStale(p);
     if(!p.up1&&bp.up1)p.up1=bp.up1;        // 只在代码没配的时候补齐，不覆盖代码
     if(!p.up2&&bp.up2)p.up2=bp.up2;
     hit++;rec+=p.records.length;
