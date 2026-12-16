@@ -612,7 +612,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lk-g-overlay .cnt{font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
 .lk-g .gp{display:block;text-align:center;font-size:9px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lk-cand-date{flex:0 0 100%;display:flex;justify-content:flex-end;margin-top:2px}
-.lk-cand-date .lk-date-inp{width:94px;max-width:100%}
 .lk-save{flex:0 0 100%;width:100%;margin:2px 0 0;padding:10px;border:0;border-radius:9px;background:var(--gold);color:#fff;font-size:13px;font-weight:800;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
 .lk-save.off{background:#cdbda6}
 .lk-saved-hd{font-size:13px;font-weight:800;color:var(--ink);margin:15px 0 8px;display:flex;align-items:center;gap:6px}
@@ -664,7 +663,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lk-rec-time-add{flex:0 0 auto;font-size:10px;color:var(--soft);cursor:pointer;border-bottom:1px dashed var(--line2);opacity:.8;-webkit-tap-highlight-color:transparent}
 .lk-rec-time-add:active{color:var(--gold2);opacity:1}
 .lk-time-edit{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.lk-date-inp{position:relative;font-size:10px;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='3' width='13' height='11' rx='1.5' fill='none' stroke='%23463a2c' stroke-width='1.4'/%3E%3Cpath d='M1.5 6.5h13M5 1.5v3M11 1.5v3' stroke='%23463a2c' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") no-repeat right 3px center/10px 10px;border:1px solid var(--gold2);border-radius:4px;padding:2px 15px 2px 3px;box-sizing:border-box;width:94px;cursor:pointer}
+.lk-date-wrap{position:relative;display:inline-flex;align-items:center;box-sizing:border-box;width:94px;max-width:100%;height:22px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='3' width='13' height='11' rx='1.5' fill='none' stroke='%23463a2c' stroke-width='1.4'/%3E%3Cpath d='M1.5 6.5h13M5 1.5v3M11 1.5v3' stroke='%23463a2c' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") no-repeat right 3px center/10px 10px;border:1px solid var(--gold2);border-radius:4px;padding:0 15px 0 4px;overflow:hidden;cursor:pointer}
+.lk-date-txt{display:block;font-size:10px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:clip;pointer-events:none}
+.lk-date-inp{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;background:transparent;font-size:16px;cursor:pointer;z-index:2}
 .lk-date-inp::-webkit-calendar-picker-indicator{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
 /* 欧皇时刻汇总（概览展开 / 欧皇时刻页内两处共用） */
 .lk-ov-sum{margin:12px 0 4px;padding:10px;background:var(--panel);border:1px solid var(--gold2);border-radius:10px}
@@ -1600,9 +1601,7 @@ function go(v,push){
     luckMarkSeen();
     const lps=luckyPools();
     if(!lps.some(p=>p.id===luckyPoolId))luckyPoolId=lps[0]?lps[0].id:'';
-    const lp0=lps.find(p=>p.id===luckyPoolId);
-    const lc0=lp0?luckCandidates(lp0):[];
-    luckHideCand=!!(lc0.length&&lc0.every(c=>!!luckCandStatus(lp0,c)));
+    luckHideCand=lps.length>0&&lps.every(x=>{const cs=luckCandidates(x);return cs.length>0&&cs.every(c=>!!luckCandStatus(x,c))});
   }
   $('#bk').classList.toggle('hide',v==='home'||v==='sub');
   $('#bar').classList.toggle('hide',v==='home'||v==='sub');   // 首页/个人页隐藏顶部栏（省空间）；详情页显示返回键
@@ -1846,20 +1845,7 @@ function act(a,el){
     _viewDirty['lucky']=true;render();
     const box=$('.lk-time-edit');
     if(box){
-      const commit=()=>{
-        if(luckEditT!==k)return;
-        const b2=$('.lk-time-edit');
-        const p0=pools.find(x=>x.id===luckyPoolId);
-        if(!p0||!Array.isArray(p0.luck)){luckEditT=-1;return;}
-        const rec=p0.luck[k];
-        if(!rec){luckEditT=-1;return;}
-        const di=b2?b2.querySelector('.lk-date-inp'):null;
-        const dv=di?di.value:'';
-        rec.t=dv?dv.replace(/-/g,'.'):luckDefaultDate(p0);
-        if(rec.tm!=null)delete rec.tm;
-        luckEditT=-1;
-        save();_viewDirty['lucky']=true;markAllDirty();render();
-      };
+      const commit=()=>luckCommitEdit(k);
       const di0=box.querySelector('.lk-date-inp');
       if(di0){
         di0.addEventListener('change',commit);
@@ -2155,6 +2141,25 @@ function luckTimeDisp(t){return luckDateNorm(t)||String(t||'')}
 function luckDateInput(t){
   const m=/^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(String(t||'').trim());
   return m?m[1]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[3]).slice(-2):'';
+}
+function luckCommitEdit(k){
+  if(luckEditT!==k)return;
+  const box=$('.lk-time-edit');
+  const p0=pools.find(x=>x.id===luckyPoolId);
+  luckEditT=-1;
+  let changed=false;
+  if(p0&&Array.isArray(p0.luck)){
+    const rec=p0.luck[k];
+    if(rec){
+      const di=box?box.querySelector('.lk-date-inp'):null;
+      const dv=di?di.value:'';
+      rec.t=dv?dv.replace(/-/g,'.'):luckDefaultDate(p0);
+      if(rec.tm!=null)delete rec.tm;
+      changed=true;
+    }
+  }
+  if(changed){save();_viewDirty['lucky']=true;markAllDirty();}
+  render();
 }
 /** 欧气汇总里卡池的展示名：普池显示「普池」，周年/活动池用类型标签（18禁、1周年池…），限定池仍用卡池名 */
 function luckPoolLabel(p){
@@ -2616,8 +2621,9 @@ function luckyHTML(){
       act='<div class="lk-actrow"><button class="lk-ex" data-act="lkex" data-k="'+ci+'">排除十连多金</button>'
         +'<button class="lk-save'+(picked.length>=2?'':' off')+'" data-act="lksave" data-k="'+ci+'"'+(picked.length>=2?'':' disabled')+'>'+saveTxt+'</button></div>';
     }
+    const nowDateTxt=nowDate.replace(/-/g,'/');
     const dateEdit=!done
-      ?'<div class="lk-cand-date"><input type="date" class="lk-date-inp" value="'+nowDate+'"/></div>'
+      ?'<div class="lk-cand-date"><label class="lk-date-wrap"><span class="lk-date-txt">'+escHtml(nowDateTxt)+'</span><input type="date" class="lk-date-inp" value="'+nowDate+'"/></label></div>'
       :'';
     return '<div class="lk-cand'+(st?' done':'')+(st==='ex'?' excluded':'')+'" data-ci="'+ci+'">'
       +'<div class="lk-cand-hd">'
@@ -2637,8 +2643,9 @@ function luckyHTML(){
     const nmArr=s.manual&&Array.isArray(s.rows)?s.rows.map(r=>r.name):(s.keys||[]).map(k=>String(k).split('@')[0]);
     const tm=luckTime(p,s);
     const editing=luckEditT===i;
+    const editVal=luckDateInput(tm);
     const timeHtml=editing
-      ?'<span class="lk-time-edit"><input type="date" class="lk-date-inp" value="'+luckDateInput(tm)+'"/></span>'
+      ?'<span class="lk-time-edit"><label class="lk-date-wrap"><span class="lk-date-txt">'+escHtml(editVal.replace(/-/g,'/'))+'</span><input type="date" class="lk-date-inp" value="'+editVal+'"/></label></span>'
       :'<span class="lk-rec-time" data-act="lktime" data-k="'+i+'" title="点击修改日期">'+escHtml(luckTimeDisp(tm))+'</span>';
     return '<div class="lk-rec'+(editing?' editing':'')+'"><span class="lk-rec-no">'+(noMap[p.id+'#'+i]||(pos+1))+'</span>'+luckPoolTag(p,luckPoolLabel(p))
       +'<span class="lk-rec-badge lk-b'+luckNCls(s.n)+'">'+luckNLabel(s.n)+'</span>'
@@ -4085,6 +4092,22 @@ document.querySelectorAll('#topnav .navtab').forEach(el=>{
   }
   document.addEventListener('pointerdown',blurSearchOutside,true);
   document.addEventListener('click',blurSearchOutside,true);
+})();
+
+(function(){
+  document.addEventListener('input',function(e){
+    var el=e.target;
+    if(!el||!el.classList||!el.classList.contains('lk-date-inp'))return;
+    var wrap=el.closest('.lk-date-wrap'),txt=wrap&&wrap.querySelector('.lk-date-txt');
+    if(txt&&el.value)txt.textContent=el.value.replace(/-/g,'/');
+  });
+  document.addEventListener('click',function(e){
+    if(luckEditT<0)return;
+    var t=e.target;
+    if(!t||!t.closest)return;
+    if(t.closest('.lk-time-edit')||t.closest('[data-act="lktime"]'))return;
+    luckCommitEdit(luckEditT);
+  });
 })();
 
 load();go('home');
