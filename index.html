@@ -3401,7 +3401,20 @@ function renderImpResult(){
     (orderNew.length?orderNew.length+' 位密探顺序可用':'未检测到顺序')+'</span></h4>'+
     '<div class="subhint" style="margin:4px 0">'+
     (orderNew.length?'最早：'+orderNew.slice(0,3).join(' / ')+' … 最新：'+orderNew.slice(-3).join(' / ')+'（密探库按上线先后倒序展示）':'未传第三张表，密探库按当前顺序')+
-    '</div></div>';
+    '</div></div>'+
+    (function(){
+      const lr=r.luckRows||[];
+      if(!r.luckSheet)return '<div class="imp-result"><h4>📋 表4 · 欧皇时刻 <span class="tag warn">未检测到</span></h4>'+
+        '<div class="subhint" style="margin:4px 0">旧版导出的表格不含欧皇时刻，本次导入不会改动现有欧皇时刻记录</div></div>';
+      const lk=lr.filter(x=>!x.ex),lx=lr.filter(x=>x.ex);
+      const cnts=lk.reduce((m,x)=>{m[x.pool]=(m[x.pool]||0)+1;return m},{});
+      const detail=Object.keys(cnts).map(k=>k+' '+cnts[k]+' 条').join('、');
+      return '<div class="imp-result"><h4>📋 表4 · 欧皇时刻 <span class="tag '+(lr.length?'ok':'warn')+'">'+
+        (lr.length?(lk.length+' 条已记录'+(lx.length?' / '+lx.length+' 条已排除':'')):'无数据')+'</span></h4>'+
+        '<div class="subhint" style="margin:4px 0">'+
+        (lr.length?(detail?detail+'；':'')+'导入时将按表恢复各池欧皇时刻记录':(r.luckSheet?'导出时没有已保存的欧皇时刻记录，导入后对应池子的欧皇时刻会清空':''))+
+        '</div></div>';
+    })();
 }
 
 /* SheetJS 加载：sw.js 会在页面 load 后后台预取 xlsx.full.min.js（约 861KB）存入独立缓存；
@@ -3428,6 +3441,7 @@ async function parseXlsxFile(file){
   const ws1=wb.Sheets['招募记录明细'];
   const ws2=wb.Sheets['卡池+up密探'];
   const ws3=wb.Sheets['密探库密探顺序'];
+  const ws4=wb.Sheets['欧皇时刻'];
   if(!ws1)return toast('未找到「招募记录明细」表，请确认是新版小鸢助手 xlsx');
   const grid=ws=>XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
   // 列组名归一化：兼容「普池\n密探」(换行)、「普池 密探」(空格)、「普池密探」(无分隔) 等写法
@@ -3498,13 +3512,33 @@ async function parseXlsxFile(file){
     }));
   // --- 表3 密探库密探顺序 ---
   const orderNew=ws3?grid(ws3).slice(1).filter(r=>r[1]).map(r=>String(r[1]).trim()):[];
-  _impParsed={limitPools,groupItems,upRows,orderNew,parsedAt:Date.now()};
+  // --- 表4 欧皇时刻 ---
+  const luckRows=[];
+  if(ws4){
+    const g4=grid(ws4);
+    const h4=(g4[0]||[]).map(h=>String(h==null?'':h).trim());
+    const find=h=>h4.findIndex(x=>x.indexOf(h)>=0);
+    let cPool=find('卡池'),cN=find('几金'),cNames=find('密探'),cAbs=find('抽数'),cDate=find('日期');
+    if(cPool<0)cPool=0;if(cN<0)cN=1;if(cNames<0)cNames=2;if(cAbs<0)cAbs=3;if(cDate<0)cDate=4;
+    g4.slice(1).forEach(r=>{
+      const pool=r[cPool]!=null?String(r[cPool]).trim():'';
+      if(!pool)return;
+      const nl=r[cN]!=null?String(r[cN]).trim():'';
+      const names=r[cNames]!=null?String(r[cNames]).split(/[、,，]/).map(x=>x.trim()).filter(Boolean):[];
+      const abss=r[cAbs]!=null?String(r[cAbs]).split(/[、,，]/).map(x=>x.trim()).filter(Boolean):[];
+      if(!names.length)return;
+      luckRows.push({pool,nl,names,abss,date:r[cDate]!=null?String(r[cDate]).trim():'',ex:/排除/.test(nl)});
+    });
+  }
+  _impParsed={limitPools,groupItems,upRows,orderNew,luckRows,luckSheet:!!ws4,parsedAt:Date.now()};
   renderImpResult();
 }
 
 function applyImportToPools(){
   const r=_impParsed;if(!r)return toast('请先选文件');
   let poolNew=0,limitWritten=0,recWritten=0,spWritten=0;
+  let lkAdded=0,lkExAdded=0,lkSkip=0;
+  const touched=new Set();
   // --- 表2 卡池+up密探：有则更新 UP + 保底剩余，无则新建；表里没有的池子不动 ---
   (r.upRows||[]).forEach(u=>{
     if(!u.name)return;
@@ -3543,6 +3577,7 @@ function applyImportToPools(){
     const oldRecs=p.records;
     p.records=x.items.map(it=>({charName:it.name,drawCount:it.drawCount}));
     luckSyncRecords(p,oldRecs);
+    touched.add(p.id);
     limitWritten++;recWritten+=p.records.length;
   });
   // --- 表1 普池 / 周年池 / 特殊池组：按表头归位到对应池子（表里没有该组则不动）---
@@ -3558,17 +3593,66 @@ const _poolByGroupKey=k=>{
 Object.keys(gi).forEach(k=>{
   const items=gi[k]; if(!items||!items.length)return;
   const p=_poolByGroupKey(k);
-  if(p){ const oldRecs=p.records; p.records=items.map(it=>({charName:it.name,drawCount:it.drawCount})); luckSyncRecords(p,oldRecs); recWritten+=p.records.length; }
+  if(p){ const oldRecs=p.records; p.records=items.map(it=>({charName:it.name,drawCount:it.drawCount})); luckSyncRecords(p,oldRecs); touched.add(p.id); recWritten+=p.records.length; }
 });
   // --- 表3 密探顺序：表内老→新，代码 UI 倒序展示 ---
   if(r.orderNew&&r.orderNew.length){
     r.orderNew.forEach((nm,i)=>{if(meta[nm])meta[nm].releaseOrder=i+1});
     Object.keys(meta).forEach(n=>{if(r.orderNew.indexOf(n)<0)meta[n].releaseOrder=ORDER_NONE});
   }
+  // --- 表4 欧皇时刻：随表格恢复已记录/已排除的候选（旧版无此表则不动现有数据）---
+  if(r.luckSheet){
+    const findLuckPool=nm=>{
+      let p=pools.find(x=>x.name===nm);
+      if(!p)p=pools.find(x=>luckPoolLabel(x)===nm);
+      return p||null;
+    };
+    pools.forEach(p=>{if(touched.has(p.id)){p.luck=[];p.luckEx=[];}});
+    (r.luckRows||[]).forEach(row=>{
+      const p=findLuckPool(row.pool);
+      if(!p){lkSkip++;return;}
+      if(!touched.has(p.id)){touched.add(p.id);p.luck=[];p.luckEx=[];}
+      const golds=luckGolds(p),used={},keys=[];
+      let ok=true;
+      row.names.forEach((nm,i)=>{
+        const ab=row.abss[i]!=null?String(row.abss[i]):'';
+        let gi=-1;
+        for(let j=0;j<golds.length;j++){
+          if(used[j]||golds[j].name!==nm)continue;
+          if(ab!==''&&String(golds[j].abs)!==ab)continue;
+          gi=j;break;
+        }
+        if(gi<0){ok=false;return;}
+        used[gi]=1;keys.push(golds[gi].key);
+      });
+      if(!ok||keys.length<2){lkSkip++;return;}
+      if(row.ex){
+        const sig=keys.join('|');
+        if(luckCandidates(p).some(c=>luckSig(c)===sig)){
+          if(p.luckEx.indexOf(sig)<0){p.luckEx.push(sig);lkExAdded++;}
+        }else lkSkip++;
+        return;
+      }
+      let best=null;
+      luckCandidates(p).forEach(c=>{
+        const mk=c.members.map(g=>g.key);
+        if(!keys.every(k=>mk.indexOf(k)>=0))return;
+        if(!best||mk.length<best.members.length||(mk.length===best.members.length&&c.span<best.span))best=c;
+      });
+      const sig=best?luckSig(best):'';
+      const dup=p.luck.some(s=>s.sig?(sig&&s.sig===sig):(s.keys||[]).join('|')===keys.join('|'));
+      if(dup)return;
+      const t=luckDateNorm(row.date);
+      p.luck.push({n:keys.length,keys,sig,t:t||luckDefaultDate(p)});
+      lkAdded++;
+    });
+    pools.forEach(p=>{if(touched.has(p.id)){luckFixDates(p);luckPruneStale(p);}});
+  }
   recalcAll();save();
   const daiAll=pools.reduce((a,p)=>a+daiOf(p),0);
   toast('已应用：限定 '+limitWritten+' 池覆盖'+(poolNew?'、新建 '+poolNew+' 池':'')+'、共 '+recWritten+' 条记录'
-    +'｜保底剩余已写入'+(spWritten?'（含 '+spWritten+' 个普池/周年池）':'')+'，垫池合计 '+daiAll+' 抽');
+    +'｜保底剩余已写入'+(spWritten?'（含 '+spWritten+' 个普池/周年池）':'')+'，垫池合计 '+daiAll+' 抽'
+    +(r.luckSheet?'｜欧皇时刻 +'+lkAdded+' 条'+(lkExAdded?'、排除 +'+lkExAdded:''):''));
   subView='overview';go('sub');
 }
 
@@ -3703,6 +3787,14 @@ nonLimitItems.forEach((o,k)=>{
     const abss=manual?s.rows.map(r=>r.draw):(s.keys||[]).map(k=>{const x=byKey[k];return x?x.abs:''});
     luckRows.push([p.name,luckNLabel(s.n),names.join('、'),abss.join('、'),luckTime(p,s)]);
   }));
+  pools.forEach(p=>{
+    const bySig={};
+    luckCandidates(p).forEach(c=>{bySig[luckSig(c)]=c});
+    (p.luckEx||[]).forEach(sig=>{
+      const c=bySig[sig];if(!c)return;
+      luckRows.push([p.name,'已排除',c.members.map(g=>g.name).join('、'),c.members.map(g=>g.abs).join('、'),'']);
+    });
+  });
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws1,'招募记录明细');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(upRows),'卡池+up密探');
