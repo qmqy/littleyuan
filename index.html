@@ -2587,7 +2587,7 @@ function luckyHTML(){
   const chip=ps.map(x=>{
     const xc=luckCandidates(x);
     const done=xc.length>0&&xc.every(c=>!!luckCandStatus(x,c));
-    return '<span class="lk-p'+(x.id===luckyPoolId?' on':'')+(done?' done':'')+'" data-act="lkpool" data-id="'+x.id+'">'+escHtml(x.name)+'</span>';
+    return '<span class="lk-p'+(x.id===luckyPoolId?' on':'')+(done?' done':'')+'" data-act="lkpool" data-id="'+x.id+'">'+escHtml(luckPoolLabel(x))+'</span>';
   }).join('');
   const hd='<div class="lucky-sticky"><div class="lk-hd">👑欧皇时刻👑'
     +'<span class="lk-top-toggle" data-act="lktogglecand">'+(luckHideCand?'展开多金候选 ▾':'收起多金候选 ▲')+'</span></div>'
