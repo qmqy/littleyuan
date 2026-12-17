@@ -1,9 +1,9 @@
 /* 如鸢招募 · Service Worker（本地缓存，加载过一次后秒开、断网也能用） */
-const VERSION = 'v1216ab';
+const VERSION = 'v1217b';
 const CORE_CACHE = 'yiruan-core-' + VERSION;
 /* 图片缓存名**不带代码版本号**：改代码（0920m→n→o…）不再清空 120 张图，
    只有真正换了图片内容时才手动 bump IMG_VERSION。 */
-const IMG_VERSION = 'i1204c';
+const IMG_VERSION = 'i1204e';
 const IMG_CACHE  = 'yiruan-img-' + IMG_VERSION;
 /* SheetJS 组件（xlsx.full.min.js，约 861KB）单独存一份，缓存名同样不带代码版本号：
    CORE_CACHE 每次 bump VERSION 都会换新名字、旧缓存被 activate 清掉，放进去会让用户
@@ -97,6 +97,8 @@ const IMAGES = [
   'images/char/酆公珠.jpg',
   'images/char/陈纪.jpg',
   'images/char/周忠.jpg',
+  'images/char/蒯良.jpg',
+  'images/char/卢植.jpg',
   'images/pool/东阁待贤.jpg',
   'images/pool/九门磔攘.jpg',
   'images/pool/云雨滂润.jpg',
@@ -104,6 +106,7 @@ const IMAGES = [
   'images/pool/动如雷霆.jpg',
   'images/pool/却月凌风.jpg',
   'images/pool/壑林邀月.jpg',
+  'images/pool/天机骏利.jpg',
   'images/pool/天弧封狼.jpg',
   'images/pool/天道不逾.jpg',
   'images/pool/奉天华盖.jpg',
